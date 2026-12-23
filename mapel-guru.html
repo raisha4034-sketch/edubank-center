@@ -1,1 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Guru & Mapel — EduBank SMK</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="sidebar-container"></div>
 
+  <main class="main-content">
+    <header class="page-header">
+      <div>
+        <h1>Data Guru & Mata Pelajaran</h1>
+        <p>Kelola guru pengajar, bobot penilaian, dan rencana materi mingguan (Semester 1 & 2).</p>
+      </div>
+      <button type="button" onclick="resetFormMapel()" class="btn btn-outline no-print">+ Mapel Baru</button>
+    </header>
+
+    <section class="card no-print">
+      <h3 id="judul-form-mapel" style="font-size:16px;margin-bottom:14px;">Tambah / Edit Mata Pelajaran & Guru</h3>
+      <form id="form-mapel">
+        <input type="hidden" id="mapel-edit-id" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="mapel-nama">Nama Mata Pelajaran</label>
+            <input type="text" id="mapel-nama" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="mapel-jurusan">Jurusan</label>
+            <select id="mapel-jurusan" class="form-control">
+              <option value="Umum">Umum</option>
+              <option value="TJKT">TJKT</option>
+              <option value="AKL">AKL</option>
+              <option value="OTKP">OTKP</option>
+              <option value="TO">TO</option>
+              <option value="Tata Busana">Tata Busana</option>
+              <option value="Teknik Elektronika">Teknik Elektronika</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="mapel-guru">Guru Pengajar</label>
+            <input type="text" id="mapel-guru" class="form-control" placeholder="Contoh: Bpk. / Ibu ..." required />
+          </div>
+          <div class="form-group">
+            <label for="bobot-tugas">Bobot Tugas (%)</label>
+            <input type="number" id="bobot-tugas" class="form-control" min="0" max="100" value="30" required />
+          </div>
+          <div class="form-group">
+            <label for="bobot-praktik">Bobot Praktik (%)</label>
+            <input type="number" id="bobot-praktik" class="form-control" min="0" max="100" value="40" required />
+          </div>
+          <div class="form-group">
+            <label for="bobot-ujian">Bobot Ujian (%)</label>
+            <input type="number" id="bobot-ujian" class="form-control" min="0" max="100" value="30" required />
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="materi-s1">Ringkasan Materi Semester 1 (pisahkan dengan ;)</label>
+            <input type="text" id="materi-s1" class="form-control" placeholder="P1-P4: Topik A; P5-P9: Topik B" />
+          </div>
+          <div class="form-group">
+            <label for="materi-s2">Ringkasan Materi Semester 2 (pisahkan dengan ;)</label>
+            <input type="text" id="materi-s2" class="form-control" placeholder="P10-P14: Topik C; P15-P18: Topik D" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Simpan Data Mapel & Guru</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+        <h3 style="font-size:16px;">Daftar Guru, Mapel & Silabus 2 Semester</h3>
+        <select id="filter-jurusan-mapel" class="form-control" style="max-width:220px;">
+          <option value="ALL">Semua Jurusan</option>
+          <option value="Umum">Umum</option>
+          <option value="TJKT">TJKT</option>
+          <option value="AKL">AKL</option>
+          <option value="OTKP">OTKP</option>
+          <option value="TO">TO</option>
+          <option value="Tata Busana">Tata Busana</option>
+          <option value="Teknik Elektronika">Teknik Elektronika</option>
+        </select>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Jurusan</th>
+              <th>Mapel & Guru</th>
+              <th>Bobot</th>
+              <th>Materi Semester 1</th>
+              <th>Materi Semester 2</th>
+              <th class="no-print">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="mapel-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    renderSidebar('mapel-guru');
+    const filterJurusan = document.getElementById('filter-jurusan-mapel');
+
+    function parseMateri(raw, prefix) {
+      return raw
+        .split(';')
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((item, idx) => ({ minggu: `${prefix}-${idx + 1}`, topik: item, bobotPoin: 25 }));
+    }
+
+    function resetFormMapel() {
+      document.getElementById('form-mapel').reset();
+      document.getElementById('mapel-edit-id').value = '';
+      document.getElementById('judul-form-mapel').textContent = 'Tambah / Edit Mata Pelajaran & Guru';
+    }
+
+    function editMapel(id) {
+      const data = loadData();
+      const m = data.mapel.find((item) => item.id === id);
+      if (!m) return;
+      document.getElementById('mapel-edit-id').value = m.id;
+      document.getElementById('mapel-nama').value = m.nama;
+      document.getElementById('mapel-jurusan').value = m.jurusan;
+      document.getElementById('mapel-guru').value = m.guru;
+      document.getElementById('bobot-tugas').value = m.bobot.tugas;
+      document.getElementById('bobot-praktik').value = m.bobot.praktik;
+      document.getElementById('bobot-ujian').value = m.bobot.ujian;
+      document.getElementById('materi-s1').value = (m.semester?.semester1 || []).map((x) => `${x.minggu}: ${x.topik}`).join('; ');
+      document.getElementById('materi-s2').value = (m.semester?.semester2 || []).map((x) => `${x.minggu}: ${x.topik}`).join('; ');
+      document.getElementById('judul-form-mapel').textContent = `Edit Mapel: ${m.nama}`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function hapusMapel(id) {
+      if (!confirm('Hapus mata pelajaran ini?')) return;
+      const data = loadData();
+      data.mapel = data.mapel.filter((m) => m.id !== id);
+      saveData(data);
+      renderMapel();
+    }
+
+    function renderMapel() {
+      const data = loadData();
+      const jur = filterJurusan.value;
+      const list = jur === 'ALL' ? data.mapel : data.mapel.filter((m) => m.jurusan === jur);
+
+      document.getElementById('mapel-table-body').innerHTML = list
+        .map((m) => {
+          const s1 = (m.semester?.semester1 || []).map((x) => `• <strong>${x.minggu}</strong>: ${x.topik}`).join('<br>') || '-';
+          const s2 = (m.semester?.semester2 || []).map((x) => `• <strong>${x.minggu}</strong>: ${x.topik}`).join('<br>') || '-';
+          return `
+          <tr>
+            <td><span class="badge badge-primary">${m.jurusan}</span></td>
+            <td><strong>${m.nama}</strong><br><small style="color:var(--text-muted)">${m.guru}</small></td>
+            <td>T ${m.bobot.tugas}%<br>P ${m.bobot.praktik}%<br>U ${m.bobot.ujian}%</td>
+            <td><small>${s1}</small></td>
+            <td><small>${s2}</small></td>
+            <td class="no-print" style="white-space:nowrap;">
+              <button onclick="editMapel('${m.id}')" class="btn btn-outline btn-sm">Edit</button>
+              <button onclick="hapusMapel('${m.id}')" class="btn btn-danger btn-sm">Hapus</button>
+            </td>
+          </tr>
+        `;
+        })
+        .join('');
+    }
+
+    document.getElementById('form-mapel').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = loadData();
+      const editId = document.getElementById('mapel-edit-id').value;
+      const payload = {
+        id: editId || `M${Date.now().toString().slice(-4)}`,
+        nama: document.getElementById('mapel-nama').value.trim(),
+        jurusan: document.getElementById('mapel-jurusan').value,
+        guru: document.getElementById('mapel-guru').value.trim(),
+        bobot: {
+          tugas: Number(document.getElementById('bobot-tugas').value),
+          praktik: Number(document.getElementById('bobot-praktik').value),
+          ujian: Number(document.getElementById('bobot-ujian').value)
+        },
+        semester: {
+          semester1: parseMateri(document.getElementById('materi-s1').value, 'S1-P'),
+          semester2: parseMateri(document.getElementById('materi-s2').value, 'S2-P')
+        }
+      };
+
+      if (editId) {
+        const idx = data.mapel.findIndex((m) => m.id === editId);
+        if (idx >= 0) data.mapel[idx] = payload;
+      } else {
+        data.mapel.push(payload);
+      }
+
+      saveData(data);
+      resetFormMapel();
+      renderMapel();
+      alert('Data guru & mapel tersimpan!');
+    });
+
+    filterJurusan.addEventListener('change', renderMapel);
+    renderMapel();
+  </script>
+</body>
+</html>
