@@ -229,6 +229,11 @@ body.sidebar-closed .main-content {
   margin-bottom: 22px;
 }
 
+.grid-stats .card:nth-child(1) { border-top: 4px solid #FBBF24; }
+.grid-stats .card:nth-child(2) { border-top: 4px solid #FB7185; }
+.grid-stats .card:nth-child(3) { border-top: 4px solid #34D399; }
+.grid-stats .card:nth-child(4) { border-top: 4px solid #818CF8; }
+
 .stat-card {
   display: flex;
   align-items: center;
