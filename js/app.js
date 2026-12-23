@@ -50,6 +50,7 @@ function renderSidebar(activePage) {
   const menus = [
     { href: 'index.html', label: 'Dashboard', icon: '📊', id: 'dashboard' },
     { href: 'bank-nilai.html', label: 'Bank Nilai Siswa', icon: '📘', id: 'bank-nilai' },
+    { href: 'mapel-guru.html', label: 'Guru & Mapel', icon: '👩‍🏫', id: 'mapel-guru' },
     { href: 'inventaris.html', label: 'Inventaris ATK', icon: '📦', id: 'inventaris' },
     { href: 'layanan-cs.html', label: 'Layanan CS', icon: '🎧', id: 'layanan-cs' }
   ];
