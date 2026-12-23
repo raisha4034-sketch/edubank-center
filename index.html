@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -14,76 +13,73 @@
     <header class="page-header">
       <div>
         <h1>Dashboard Ruang Bank Nilai</h1>
-        <p>Pantau tabungan nilai siswa SMK, stok ATK guru, dan antrean bantuan CS.</p>
+        <p>Pantauan prioritas layanan CS, stok ATK guru, dan perkembangan nilai siswa.</p>
       </div>
       <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;">
         <a href="bank-nilai.html" class="btn btn-primary">+ Input Nilai Siswa</a>
-        <button onclick="resetData()" class="btn btn-outline">Reset Data Awal</button>
       </div>
     </header>
 
+    <!-- Prioritas 1-4: Dari paling butuh perhatian hingga informasi umum -->
     <section class="grid-stats">
       <div class="card stat-card">
-        <div class="stat-label">Total Siswa Terdaftar</div>
-        <div class="stat-value" id="stat-siswa">0</div>
-        <div class="stat-desc" style="color:var(--primary)">TJKT, RPL & AKL</div>
+        <div>
+          <div class="stat-label">Tiket CS Aktif</div>
+          <div class="stat-value" id="stat-cs">0</div>
+          <div class="stat-desc" style="color:var(--warning)">Butuh respon cepat</div>
+        </div>
+        <div class="donut-ring" id="ring-cs"><span>0%</span></div>
       </div>
+
       <div class="card stat-card">
-        <div class="stat-label">Rata-rata Tabungan Nilai</div>
-        <div class="stat-value" id="stat-rata">0.0</div>
-        <div class="stat-desc" style="color:var(--success)">Berbasis bobot mapel</div>
+        <div>
+          <div class="stat-label">ATK Perlu Restock</div>
+          <div class="stat-value" id="stat-stok">0</div>
+          <div class="stat-desc" style="color:var(--danger)">Stok batas aman</div>
+        </div>
+        <div class="donut-ring" id="ring-stok"><span>0/0</span></div>
       </div>
+
       <div class="card stat-card">
-        <div class="stat-label">ATK Perlu Restock</div>
-        <div class="stat-value" id="stat-stok">0</div>
-        <div class="stat-desc" style="color:var(--danger)">Cek modul inventaris</div>
+        <div>
+          <div class="stat-label">Rata-rata Nilai</div>
+          <div class="stat-value" id="stat-rata">0.0</div>
+          <div class="stat-desc" style="color:var(--success)">Akumulasi bobot</div>
+        </div>
+        <div class="donut-ring" id="ring-rata"><span>0%</span></div>
       </div>
+
       <div class="card stat-card">
-        <div class="stat-label">Tiket CS Aktif</div>
-        <div class="stat-value" id="stat-cs">0</div>
-        <div class="stat-desc" style="color:var(--warning)">Tugas & buku hilang</div>
+        <div>
+          <div class="stat-label">Total Siswa</div>
+          <div class="stat-value" id="stat-siswa">0</div>
+          <div class="stat-desc" style="color:var(--primary)">18 Rombel SMK</div>
+        </div>
+        <div class="donut-ring" id="ring-siswa"><span>6 Jur</span></div>
       </div>
     </section>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px;">
+    <!-- Ringkasan Minimalis -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;">
       <section class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-          <h3 style="font-size:16px;">Laporan CS Terbaru</h3>
-          <a href="layanan-cs.html" class="btn btn-outline btn-sm">Lihat Semua</a>
+          <h3 style="font-size:15px;">Layanan CS Terbaru</h3>
+          <a href="layanan-cs.html" class="btn btn-outline btn-sm">Semua</a>
         </div>
-        <div class="table-responsive">
-          <table>
-            <thead>
-              <tr>
-                <th>Tanggal</th>
-                <th>Siswa</th>
-                <th>Keperluan</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="dashboard-tiket-body"></tbody>
-          </table>
-        </div>
+        <ul class="mini-list" id="dashboard-tiket-list"></ul>
       </section>
 
       <section class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-          <h3 style="font-size:16px;">Ringkasan Stok ATK Guru</h3>
-          <a href="inventaris.html" class="btn btn-outline btn-sm">Kelola ATK</a>
+          <h3 style="font-size:15px;">Ringkasan Inventaris ATK</h3>
+          <a href="inventaris.html" class="btn btn-outline btn-sm">Kelola</a>
         </div>
-        <div class="table-responsive">
-          <table>
-            <thead>
-              <tr>
-                <th>Barang</th>
-                <th>Stok</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="dashboard-stok-body"></tbody>
-          </table>
-        </div>
+        <ul class="mini-list" id="dashboard-stok-list"></ul>
       </section>
+    </div>
+
+    <div class="no-print" style="text-align:right;margin-top:8px;">
+      <button onclick="resetData()" class="btn btn-outline btn-sm" style="opacity:0.75;">Reset Data Awal</button>
     </div>
   </main>
 
