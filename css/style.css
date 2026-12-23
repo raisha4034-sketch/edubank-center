@@ -394,16 +394,79 @@ th { color: var(--text-muted); font-weight: 600; }
   box-shadow: 0 0 0 3px var(--primary-light);
 }
 
+/* Highlight nilai di bawah KKM */
+.nilai-kkm-fail {
+  background: rgba(244, 63, 94, 0.22) !important;
+  color: #E11D48 !important;
+  font-weight: 700;
+  border-radius: 6px;
+}
+
+body.dark-mode .nilai-kkm-fail {
+  color: #FDA4AF !important;
+}
+
+/* Accordion / Panel Collapsible */
+.collapse-panel {
+  display: none;
+  margin-top: 14px;
+}
+.collapse-panel.open {
+  display: block;
+}
+
+/* Buku Nilai Fisik A5 */
+.buku-a5-wrapper {
+  display: none;
+}
+
 /* Responsive HP */
 @media (max-width: 768px) {
   .main-content { margin-left: 0; padding: 72px 16px 28px; }
   body.sidebar-closed .main-content { padding-left: 16px; }
 }
 
-/* Mode Cetak */
+/* Mode Cetak A5 */
 @media print {
+  @page {
+    size: A5 portrait;
+    margin: 10mm;
+  }
   .sidebar, .sidebar-toggle-btn, .no-print { display: none !important; }
-  .main-content { margin-left: 0; padding: 0; max-width: 100%; }
-  body { background: #FFFFFF; }
+  .main-content { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
+  body { background: #FFFFFF !important; color: #0F172A !important; }
+  .screen-only { display: none !important; }
+  .buku-a5-wrapper { display: block !important; }
   .card { backdrop-filter: none; -webkit-backdrop-filter: none; background: #FFFFFF; }
+
+  .a5-page {
+    page-break-after: always;
+    border: 1.5px solid #334155;
+    border-radius: 8px;
+    padding: 16px;
+    min-height: 182mm;
+    background: #FFFFFF;
+    color: #0F172A;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .a5-page:last-child { page-break-after: auto; }
+  .a5-table { width: 100%; border-collapse: collapse; font-size: 10px; margin-top: 8px; }
+  .a5-table th, .a5-table td { border: 1px solid #475569; padding: 5px 6px; }
+  .ttd-box {
+    margin-top: 14px;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .ttd-card {
+    width: 170px;
+    text-align: center;
+    font-size: 10px;
+  }
+  .ttd-space {
+    height: 44px;
+    border-bottom: 1px solid #334155;
+    margin-bottom: 4px;
+  }
 }
