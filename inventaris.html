@@ -1,1 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventaris ATK Guru — EduBank SMK</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="sidebar-container"></div>
 
+  <main class="main-content">
+    <header class="page-header">
+      <div>
+        <h1>Inventaris ATK & Layanan Print Guru</h1>
+        <p>Digitalisasi catatan kecil guru, pantau stok barang, dan rekap keluar masuk mingguan.</p>
+      </div>
+      <div class="no-print">
+        <button onclick="window.print()" class="btn btn-outline">🖨️ Cetak Rekap</button>
+      </div>
+    </header>
+
+    <!-- Form Catatan Kecil Guru / Barang Masuk & Keluar -->
+    <section class="card no-print">
+      <h3 style="font-size:16px;margin-bottom:14px;">Catat Permintaan / Transaksi Barang</h3>
+      <form id="form-atk">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="atk-tanggal">Tanggal</label>
+            <input type="date" id="atk-tanggal" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="atk-guru">Nama Guru / Sumber</label>
+            <input type="text" id="atk-guru" class="form-control" placeholder="Contoh: Bpk. Hendra / Tata Usaha" required />
+          </div>
+          <div class="form-group">
+            <label for="atk-jenis">Jenis Transaksi</label>
+            <select id="atk-jenis" class="form-control">
+              <option value="Keluar">Keluar (Permintaan / Print)</option>
+              <option value="Masuk">Masuk (Restock Stok)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="atk-barang">Barang / Layanan</label>
+            <select id="atk-barang" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label for="atk-jumlah">Jumlah</label>
+            <input type="number" id="atk-jumlah" class="form-control" min="1" value="1" required />
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label for="atk-catatan">Salinan Catatan Kecil Guru / Keterangan</label>
+          <input type="text" id="atk-catatan" class="form-control" placeholder="Contoh: Titip print soal 30 lembar + spidol hitam 1" />
+        </div>
+        <button type="submit" class="btn btn-primary">Simpan Transaksi ATK</button>
+      </form>
+    </section>
+
+    <!-- Rekap Mingguan Otomatis -->
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+        <div>
+          <h3 style="font-size:16px;">Rekap Mingguan Barang Keluar (7 Hari Terakhir)</h3>
+          <p style="font-size:13px;color:var(--text-muted);" id="rekap-ringkasan">-</p>
+        </div>
+        <span class="badge badge-warning">Evaluasi Akhir Pekan</span>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Barang / Layanan</th>
+              <th>Total Keluar</th>
+              <th>Frekuensi Catatan</th>
+            </tr>
+          </thead>
+          <tbody id="rekap-mingguan-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tabel Stok Barang -->
+    <section class="card">
+      <h3 style="font-size:16px;margin-bottom:14px;">Daftar Stok ATK Saat Ini</h3>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Nama Barang</th>
+              <th>Stok</th>
+              <th>Batas Aman</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="stok-atk-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Riwayat Transaksi -->
+    <section class="card">
+      <h3 style="font-size:16px;margin-bottom:14px;">Riwayat Barang Masuk & Keluar</h3>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Guru / Sumber</th>
+              <th>Jenis</th>
+              <th>Barang</th>
+              <th>Jumlah</th>
+              <th>Catatan</th>
+            </tr>
+          </thead>
+          <tbody id="riwayat-atk-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    renderSidebar('inventaris');
+
+    const inputTanggal = document.getElementById('atk-tanggal');
+    inputTanggal.valueAsDate = new Date();
+
+    function populateBarangSelect() {
+      const data = loadData();
+      document.getElementById('atk-barang').innerHTML = data.inventaris
+        .map((i) => `<option value="${i.nama}">${i.nama} (Sisa: ${i.stok} ${i.satuan})</option>`)
+        .join('');
+    }
+
+    function renderInventaris() {
+      const data = loadData();
+
+      document.getElementById('stok-atk-body').innerHTML = data.inventaris
+        .map((i) => {
+          const menipis = i.stok <= i.minimal;
+          return `
+          <tr>
+            <td>${i.id}</td>
+            <td><strong>${i.nama}</strong></td>
+            <td><strong>${i.stok}</strong> ${i.satuan}</td>
+            <td>${i.minimal} ${i.satuan}</td>
+            <td><span class="badge ${menipis ? 'badge-danger' : 'badge-success'}">${menipis ? 'Perlu Restock' : 'Aman'}</span></td>
+          </tr>
+        `;
+        })
+        .join('');
+
+      document.getElementById('riwayat-atk-body').innerHTML = data.transaksiAtk
+        .slice()
+        .reverse()
+        .map(
+          (t) => `
+        <tr>
+          <td>${t.tanggal}</td>
+          <td>${t.guru}</td>
+          <td><span class="badge ${t.jenis === 'Masuk' ? 'badge-success' : 'badge-warning'}">${t.jenis}</span></td>
+          <td>${t.item}</td>
+          <td><strong>${t.jumlah}</strong></td>
+          <td>${t.catatan || '-'}</td>
+        </tr>
+      `
+        )
+        .join('');
+
+      // Rekap 7 hari terakhir berdasarkan tanggal transaksi terbaru / hari ini
+      const refDate = new Date(data.transaksiAtk.reduce((max, t) => (t.tanggal > max ? t.tanggal : max), new Date().toISOString().slice(0, 10)));
+      const cutoff = new Date(refDate);
+      cutoff.setDate(cutoff.getDate() - 6);
+      const cutoffStr = cutoff.toISOString().slice(0, 10);
+
+      const keluarMingguan = data.transaksiAtk.filter((t) => t.jenis === 'Keluar' && t.tanggal >= cutoffStr);
+      const mapRekap = {};
+      keluarMingguan.forEach((t) => {
+        if (!mapRekap[t.item]) mapRekap[t.item] = { total: 0, count: 0 };
+        mapRekap[t.item].total += Number(t.jumlah);
+        mapRekap[t.item].count += 1;
+      });
+
+      const entries = Object.entries(mapRekap);
+      document.getElementById('rekap-ringkasan').textContent =
+        `Periode ${cutoffStr} s/d ${refDate.toISOString().slice(0, 10)} • Total ${keluarMingguan.length} catatan keluar`;
+
+      const rekapBody = document.getElementById('rekap-mingguan-body');
+      if (!entries.length) {
+        rekapBody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--text-muted);">Belum ada barang keluar pada periode ini.</td></tr>`;
+      } else {
+        rekapBody.innerHTML = entries
+          .map(
+            ([item, info]) => `
+          <tr>
+            <td><strong>${item}</strong></td>
+            <td><strong>${info.total}</strong></td>
+            <td>${info.count} catatan</td>
+          </tr>
+        `
+          )
+          .join('');
+      }
+    }
+
+    document.getElementById('form-atk').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = loadData();
+      const tanggal = inputTanggal.value;
+      const guru = document.getElementById('atk-guru').value.trim();
+      const jenis = document.getElementById('atk-jenis').value;
+      const itemNama = document.getElementById('atk-barang').value;
+      const jumlah = Number(document.getElementById('atk-jumlah').value);
+      const catatan = document.getElementById('atk-catatan').value.trim();
+
+      const barang = data.inventaris.find((i) => i.nama === itemNama);
+      if (barang) {
+        if (jenis === 'Keluar') {
+          if (barang.stok < jumlah) {
+            alert(`Stok ${barang.nama} tidak cukup (sisa ${barang.stok} ${barang.satuan}).`);
+            return;
+          }
+          barang.stok -= jumlah;
+        } else {
+          barang.stok += jumlah;
+        }
+      }
+
+      data.transaksiAtk.push({ tanggal, guru, item: itemNama, jenis, jumlah, catatan });
+      saveData(data);
+
+      populateBarangSelect();
+      renderInventaris();
+      e.target.reset();
+      inputTanggal.valueAsDate = new Date();
+      alert('Transaksi ATK tersimpan & stok sudah diperbarui!');
+    });
+
+    populateBarangSelect();
+    renderInventaris();
+  </script>
+</body>
+</html>
