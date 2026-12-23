@@ -3,8 +3,8 @@
 :root {
   --bg-overlay: rgba(241, 245, 249, 0.72);
   --glass-bg: rgba(255, 255, 255, 0.58);
-  --glass-bg-strong: rgba(255, 255, 255, 0.78);
-  --glass-border: rgba(255, 255, 255, 0.7);
+  --glass-bg-strong: rgba(255, 255, 255, 0.80);
+  --glass-border: rgba(255, 255, 255, 0.72);
   --text-dark: #1E293B;
   --text-muted: #475569;
 
@@ -29,11 +29,11 @@
 body.dark-mode {
   --bg-overlay: rgba(15, 23, 42, 0.78);
   --glass-bg: rgba(30, 41, 59, 0.58);
-  --glass-bg-strong: rgba(15, 23, 42, 0.78);
-  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-bg-strong: rgba(15, 23, 42, 0.80);
+  --glass-border: rgba(255, 255, 255, 0.13);
   --text-dark: #F1F5F9;
   --text-muted: #CBD5E1;
-  --ring-track: rgba(148, 163, 184, 0.2);
+  --ring-track: rgba(148, 163, 184, 0.22);
   --shadow-glass: 0 10px 36px rgba(0, 0, 0, 0.35);
 }
 
@@ -52,7 +52,7 @@ body {
   min-height: 100vh;
   background:
     linear-gradient(var(--bg-overlay), var(--bg-overlay)),
-    url('../img/sekolah-bg.jpg') center/cover no-repeat fixed;
+    url('../img/sekolah-bg.jpeg') center / cover no-repeat fixed;
   transition: color 0.25s ease, background 0.25s ease;
 }
 
@@ -120,16 +120,25 @@ body.sidebar-closed .sidebar {
   width: 40px;
   height: 40px;
   background: linear-gradient(135deg, #818CF8, #6366F1);
-  color: white;
+  color: #FFFFFF;
   border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
+  flex-shrink: 0;
 }
 
-.brand-text h2 { font-size: 17px; font-weight: 700; }
-.brand-text span { font-size: 12px; color: var(--text-muted); }
+.brand-text h2 {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.brand-text span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
 
 .nav-links {
   list-style: none;
@@ -157,7 +166,7 @@ body.sidebar-closed .sidebar {
 
 .nav-links a.active {
   background: var(--primary);
-  color: white;
+  color: #FFFFFF;
   font-weight: 600;
 }
 
@@ -170,7 +179,7 @@ body.sidebar-closed .sidebar {
 .main-content {
   margin-left: var(--sidebar-w);
   flex: 1;
-  padding: 28px 36px 40px 36px;
+  padding: 28px 36px 40px;
   max-width: 1240px;
   transition: margin-left 0.28s ease;
 }
@@ -189,8 +198,16 @@ body.sidebar-closed .main-content {
   gap: 14px;
 }
 
-.page-header h1 { font-size: 24px; font-weight: 700; }
-.page-header p { color: var(--text-muted); font-size: 14px; }
+.page-header h1 {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.page-header p {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin-top: 4px;
+}
 
 /* Glass Cards */
 .card {
@@ -220,11 +237,25 @@ body.sidebar-closed .main-content {
   margin-bottom: 0;
 }
 
-.stat-label { font-size: 13px; color: var(--text-muted); font-weight: 500; }
-.stat-value { font-size: 28px; font-weight: 700; line-height: 1.2; margin: 4px 0; }
-.stat-desc { font-size: 12px; font-weight: 600; }
+.stat-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
 
-/* Donut Chart Ring (CSS Conic Gradient) */
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 4px 0;
+}
+
+.stat-desc {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Donut Chart Ring */
 .donut-ring {
   --pct: 75;
   --ring-color: var(--primary);
@@ -256,7 +287,7 @@ body.sidebar-closed .main-content {
   color: var(--text-dark);
 }
 
-/* List Minimalis (CS & Inventaris di Dashboard) */
+/* List Minimalis */
 .mini-list {
   list-style: none;
   display: flex;
@@ -271,13 +302,13 @@ body.sidebar-closed .main-content {
   gap: 12px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.28);
   border: 1px solid var(--glass-border);
   font-size: 14px;
 }
 
 body.dark-mode .mini-item {
-  background: rgba(15, 23, 42, 0.35);
+  background: rgba(15, 23, 42, 0.38);
 }
 
 /* Badges */
@@ -289,6 +320,7 @@ body.dark-mode .mini-item {
   font-weight: 700;
   white-space: nowrap;
 }
+
 .badge-primary { background: var(--primary-light); color: var(--primary); }
 .badge-success { background: var(--success-light); color: var(--success); }
 .badge-warning { background: var(--warning-light); color: var(--warning); }
@@ -310,7 +342,7 @@ body.dark-mode .mini-item {
   text-decoration: none;
 }
 
-.btn-primary { background: var(--primary); color: white; }
+.btn-primary { background: var(--primary); color: #FFFFFF; }
 .btn-primary:hover { background: var(--primary-hover); }
 .btn-outline {
   background: var(--glass-bg-strong);
@@ -320,13 +352,26 @@ body.dark-mode .mini-item {
 .btn-danger { background: var(--danger-light); color: var(--danger); }
 .btn-sm { padding: 6px 11px; font-size: 12px; }
 
-/* Table & Form */
+/* Tables & Forms */
 .table-responsive { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; text-align: left; }
 th, td { padding: 12px 14px; border-bottom: 1px solid var(--glass-border); font-size: 14px; }
 th { color: var(--text-muted); font-weight: 600; }
-.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 14px; }
-.form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
 .form-control {
   width: 100%;
   padding: 9px 12px;
@@ -338,13 +383,22 @@ th { color: var(--text-muted); font-weight: 600; }
   font-size: 14px;
 }
 
+.form-control:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+/* Responsive HP */
 @media (max-width: 768px) {
   .main-content { margin-left: 0; padding: 72px 16px 28px; }
   body.sidebar-closed .main-content { padding-left: 16px; }
 }
 
+/* Mode Cetak */
 @media print {
   .sidebar, .sidebar-toggle-btn, .no-print { display: none !important; }
   .main-content { margin-left: 0; padding: 0; max-width: 100%; }
-  body { background: white; }
+  body { background: #FFFFFF; }
+  .card { backdrop-filter: none; -webkit-backdrop-filter: none; background: #FFFFFF; }
 }
