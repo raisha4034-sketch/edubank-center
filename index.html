@@ -1,1 +1,97 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — EduBank SMK</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="sidebar-container"></div>
+
+  <main class="main-content">
+    <header class="page-header">
+      <div>
+        <h1>Dashboard Ruang Bank Nilai</h1>
+        <p>Pantau tabungan nilai siswa SMK, stok ATK guru, dan antrean bantuan CS.</p>
+      </div>
+      <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="bank-nilai.html" class="btn btn-primary">+ Input Nilai Siswa</a>
+        <button onclick="resetData()" class="btn btn-outline">Reset Data Awal</button>
+      </div>
+    </header>
+
+    <section class="grid-stats">
+      <div class="card stat-card">
+        <div class="stat-label">Total Siswa Terdaftar</div>
+        <div class="stat-value" id="stat-siswa">0</div>
+        <div class="stat-desc" style="color:var(--primary)">TJKT, RPL & AKL</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">Rata-rata Tabungan Nilai</div>
+        <div class="stat-value" id="stat-rata">0.0</div>
+        <div class="stat-desc" style="color:var(--success)">Berbasis bobot mapel</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">ATK Perlu Restock</div>
+        <div class="stat-value" id="stat-stok">0</div>
+        <div class="stat-desc" style="color:var(--danger)">Cek modul inventaris</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">Tiket CS Aktif</div>
+        <div class="stat-value" id="stat-cs">0</div>
+        <div class="stat-desc" style="color:var(--warning)">Tugas & buku hilang</div>
+      </div>
+    </section>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px;">
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h3 style="font-size:16px;">Laporan CS Terbaru</h3>
+          <a href="layanan-cs.html" class="btn btn-outline btn-sm">Lihat Semua</a>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Siswa</th>
+                <th>Keperluan</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-tiket-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h3 style="font-size:16px;">Ringkasan Stok ATK Guru</h3>
+          <a href="inventaris.html" class="btn btn-outline btn-sm">Kelola ATK</a>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Barang</th>
+                <th>Stok</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-stok-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    renderSidebar('dashboard');
+    renderDashboard();
+  </script>
+</body>
+</html>
