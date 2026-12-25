@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Data Center — EduBank SMK</title>
   <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
   <div id="sidebar-container"></div>
@@ -12,23 +13,23 @@
   <main class="main-content">
     <header class="page-header">
       <div>
-        <h1>Data Center EduBank</h1>
-        <p>Pusat impor massal (CSV/TSV & JSON), generate ulang jadwal, dan ekspor <code>data/edubank-data.json</code>.</p>
+        <h1>Data Center</h1>
+        <p>Upload file Excel (.xlsx) / CSV dari Google Sheets, lihat & edit langsung, otomatis tersambung ke Bank Nilai dan Guru & Mapel.</p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary" onclick="exportDataJson()">⬇️ Download edubank-data.json</button>
-        <label class="btn btn-outline" style="cursor:pointer;margin:0;">
-          ⬆️ Import JSON
-          <input type="file" id="file-import-json" accept=".json,application/json" style="display:none;" />
+        <label class="btn btn-primary" style="cursor:pointer;margin:0;">
+          📤 Upload Excel / CSV
+          <input type="file" id="file-upload-sheet" accept=".xlsx,.xls,.csv" style="display:none;" />
         </label>
+        <button type="button" class="btn btn-outline" onclick="downloadExcel()">⬇️ Download Excel (.xlsx)</button>
       </div>
     </header>
 
     <section class="stats-grid" style="margin-bottom:20px;">
       <div class="stat-card">
         <div class="stat-info">
-          <h3>Total Rombel</h3>
-          <div class="value" id="dc-rombel">0</div>
+          <h3>Total Kelas</h3>
+          <div class="value" id="dc-kelas">0</div>
         </div>
       </div>
       <div class="stat-card">
@@ -45,35 +46,87 @@
       </div>
       <div class="stat-card">
         <div class="stat-info">
-          <h3>Slot Jadwal</h3>
-          <div class="value" id="dc-jadwal">0</div>
+          <h3>Status Penyimpanan</h3>
+          <div class="value" style="font-size:16px;" id="dc-status-box">Siap</div>
         </div>
       </div>
     </section>
 
     <section class="card">
-      <h3 style="font-size:16px;margin-bottom:8px;">Salin Massal Data Siswa (CSV / TSV dari Sheets atau Excel)</h3>
-      <p style="color:var(--text-muted);font-size:13px;margin-bottom:12px;">
-        Format kolom per baris (dipisah koma <code>,</code>, titik koma <code>;</code>, atau Tab):
-        <code>NIS, Nama, Gender (L/P), Kelas, Jurusan, Tingkat (X/XI/XII)</code>
-      </p>
-      <textarea id="paste-siswa-area" class="form-control" rows="10" placeholder="260001, Aditya Pratama Saputra, L, X TKJ 1, TKJ, X&#10;260002, Adinda Putri Wijaya, P, X TKJ 1, TKJ, X"></textarea>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
-        <button type="button" class="btn btn-primary" onclick="importSiswaMassal(false)">Tambah ke Data Aktif</button>
-        <button type="button" class="btn btn-outline" onclick="importSiswaMassal(true)">Ganti Semua Siswa Aktif</button>
-        <button type="button" class="btn btn-outline" onclick="isiContohSiswa()">Isi Contoh 3 Baris</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <h3 style="font-size:16px;" id="judul-form-siswa">Tambah / Edit Data Siswa Langsung</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="batalEditSiswa()" id="btn-batal-edit" style="display:none;">Batal Edit</button>
       </div>
-      <div id="dc-status" style="margin-top:12px;font-size:13px;color:var(--text-muted);"></div>
+      <p style="color:var(--text-muted);font-size:12px;margin-bottom:12px;">
+        Format kolom Excel/Google Sheets yang dikenali otomatis: <strong>NIS</strong>, <strong>Nama</strong>, <strong>Gender</strong> (L/P), <strong>Kelas</strong> (contoh: X TKJ 1), <strong>Jurusan</strong> (contoh: TKJ), <strong>Tingkat</strong> (X/XI/XII).
+      </p>
+      <form id="form-siswa-dc">
+        <input type="hidden" id="edit-index" value="-1" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="s-nis">NIS</label>
+            <input type="text" id="s-nis" class="form-control" placeholder="260001" required />
+          </div>
+          <div class="form-group">
+            <label for="s-nama">Nama Lengkap</label>
+            <input type="text" id="s-nama" class="form-control" placeholder="Nama siswa..." required />
+          </div>
+          <div class="form-group">
+            <label for="s-gender">Jenis Kelamin</label>
+            <select id="s-gender" class="form-control">
+              <option value="L">Laki-laki (L)</option>
+              <option value="P">Perempuan (P)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="s-kelas">Kelas</label>
+            <input type="text" id="s-kelas" class="form-control" placeholder="X TKJ 1" required />
+          </div>
+          <div class="form-group">
+            <label for="s-jurusan">Jurusan</label>
+            <input type="text" id="s-jurusan" class="form-control" placeholder="TKJ" required />
+          </div>
+          <div class="form-group">
+            <label for="s-tingkat">Tingkat</label>
+            <select id="s-tingkat" class="form-control">
+              <option value="X">X</option>
+              <option value="XI">XI</option>
+              <option value="XII">XII</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="btn-simpan-siswa">Simpan Siswa</button>
+      </form>
+      <div id="dc-feedback" style="margin-top:12px;font-size:13px;color:var(--text-muted);"></div>
     </section>
 
     <section class="card">
-      <h3 style="font-size:16px;margin-bottom:8px;">Sinkronisasi Jadwal & Reset Sesi</h3>
-      <p style="color:var(--text-muted);font-size:13px;margin-bottom:12px;">
-        Setelah ubah rombel/mapel atau impor siswa, generate ulang jadwal agar halaman <strong>Jadwal Belajar</strong> ikut terbaru.
-      </p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary" onclick="regenerateJadwal()">🗓️ Generate Ulang Jadwal</button>
-        <button type="button" class="btn btn-danger" onclick="resetData()">♻️ Reset Data Awal</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+        <h3 style="font-size:16px;">Daftar Data Siswa (Tersambung ke Bank Nilai)</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <input type="text" id="dc-cari" class="form-control" placeholder="Cari nama / NIS..." style="max-width:220px;" />
+          <select id="dc-filter-kelas" class="form-control" style="max-width:170px;">
+            <option value="ALL">Semua Kelas</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>NIS</th>
+              <th>Nama Lengkap</th>
+              <th>JK</th>
+              <th>Kelas</th>
+              <th>Jurusan</th>
+              <th>Tingkat</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="dc-table-body"></tbody>
+        </table>
       </div>
     </section>
   </main>
@@ -83,183 +136,213 @@
   <script>
     renderSidebar('data-center');
 
-    let currentDcData = null;
+    let dcData = null;
 
-    function refreshStats() {
-      const d = currentDcData || loadData();
-      currentDcData = d;
-      document.getElementById('dc-rombel').textContent = (d.rombel || []).length;
-      document.getElementById('dc-siswa').textContent = (d.siswa || []).length;
-      document.getElementById('dc-mapel').textContent = (d.mapel || []).length;
-      document.getElementById('dc-jadwal').textContent = (d.jadwal || []).length;
+    function setFeedback(msg) {
+      document.getElementById('dc-feedback').textContent = msg;
+      document.getElementById('dc-status-box').textContent = 'Tersimpan';
     }
 
-    function isiContohSiswa() {
-      document.getElementById('paste-siswa-area').value = [
-        '260001, Aditya Pratama Saputra, L, X TKJ 1, TKJ, X',
-        '260002, Adinda Putri Wijaya, P, X TKJ 1, TKJ, X',
-        '250001, Bima Wahyudi Sembiring, L, XI TKJ 1, TKJ, XI'
-      ].join('\n');
+    function refreshDcUI() {
+      const siswa = dcData.siswa || [];
+      const kelasSet = new Set(siswa.map((s) => s.kelas).filter(Boolean));
+      document.getElementById('dc-kelas').textContent = kelasSet.size;
+      document.getElementById('dc-siswa').textContent = siswa.length;
+      document.getElementById('dc-mapel').textContent = (dcData.mapel || []).length;
+
+      const filterEl = document.getElementById('dc-filter-kelas');
+      const prev = filterEl.value;
+      const sortedKelas = [...kelasSet].sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+      filterEl.innerHTML = '<option value="ALL">Semua Kelas</option>' +
+        sortedKelas.map((k) => `<option value="${k}">${k}</option>`).join('');
+      if (sortedKelas.includes(prev)) filterEl.value = prev;
+
+      renderTableDc();
     }
 
-    function parseRows(text) {
-      const lines = text
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter(Boolean);
-
-      return lines.map((line) => {
-        const parts = line.includes('\t')
-          ? line.split('\t')
-          : line.split(/[,;]/);
-        return parts.map((p) => p.trim());
+    function renderTableDc() {
+      const q = document.getElementById('dc-cari').value.trim().toLowerCase();
+      const kFilter = document.getElementById('dc-filter-kelas').value;
+      const list = (dcData.siswa || []).map((s, idx) => ({ ...s, _idx: idx })).filter((s) => {
+        const matchQ = !q || (s.nama || '').toLowerCase().includes(q) || (s.nis || '').toLowerCase().includes(q);
+        const matchK = kFilter === 'ALL' || s.kelas === kFilter;
+        return matchQ && matchK;
       });
-    }
 
-    function buildNilaiDefaultUntukSiswa(tingkat, jurusan, mapelList) {
-      const paket = mapelList.filter(
-        (m) => m.tingkat === tingkat && (m.jurusan === jurusan || m.jurusan === 'Umum')
-      );
-      return paket.map((m) => ({
-        mapelId: m.id,
-        tugas: 78,
-        praktik: 80,
-        ujian: 76,
-        p: [76, 78, 80, 77, 82, 79],
-        catatan: 'Stabil'
-      }));
-    }
-
-    function importSiswaMassal(replaceAll) {
-      const rawText = document.getElementById('paste-siswa-area').value || '';
-      const rows = parseRows(rawText);
-      if (!rows.length) {
-        alert('Tempelkan dulu minimal 1 baris data siswa.');
+      const tbody = document.getElementById('dc-table-body');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Belum ada data siswa yang cocok.</td></tr>';
         return;
       }
 
-      const data = currentDcData || loadData();
-      const mapelList = data.mapel || DEFAULT_DATA.mapel || [];
+      // Tampilkan hingga 300 baris per tampilan agar tetap ringan & cepat
+      const shown = list.slice(0, 300);
+      tbody.innerHTML = shown.map((s, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${s.nis}</td>
+          <td><strong>${s.nama}</strong></td>
+          <td>${s.gender}</td>
+          <td>${s.kelas}</td>
+          <td>${s.jurusan}</td>
+          <td>${s.tingkat}</td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="editSiswaDc(${s._idx})">Edit</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="hapusSiswaDc(${s._idx})">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
 
-      const imported = rows.map((cols, idx) => {
-        const nis = cols[0] || `99${String(idx + 1).padStart(4, '0')}`;
-        const nama = cols[1] || `Siswa ${nis}`;
-        const genderRaw = (cols[2] || 'L').toUpperCase();
-        const gender = genderRaw === 'P' ? 'P' : 'L';
-        const kelas = cols[3] || 'X TKJ 1';
-        const jurusan = cols[4] || 'TKJ';
-        const tingkat = (cols[5] || kelas.split(' ')[0] || 'X').toUpperCase();
+      if (list.length > 300) {
+        tbody.innerHTML += `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);">Menampilkan 300 dari ${list.length} siswa. Gunakan pencarian atau filter kelas untuk melihat sisanya.</td></tr>`;
+      }
+    }
 
-        return {
+    function editSiswaDc(idx) {
+      const s = dcData.siswa[idx];
+      if (!s) return;
+      document.getElementById('edit-index').value = idx;
+      document.getElementById('s-nis').value = s.nis;
+      document.getElementById('s-nama').value = s.nama;
+      document.getElementById('s-gender').value = s.gender === 'P' ? 'P' : 'L';
+      document.getElementById('s-kelas').value = s.kelas;
+      document.getElementById('s-jurusan').value = s.jurusan;
+      document.getElementById('s-tingkat').value = s.tingkat || 'X';
+      document.getElementById('judul-form-siswa').textContent = `Edit Data: ${s.nama}`;
+      document.getElementById('btn-simpan-siswa').textContent = 'Simpan Perubahan';
+      document.getElementById('btn-batal-edit').style.display = 'inline-flex';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function batalEditSiswa() {
+      document.getElementById('form-siswa-dc').reset();
+      document.getElementById('edit-index').value = '-1';
+      document.getElementById('judul-form-siswa').textContent = 'Tambah / Edit Data Siswa Langsung';
+      document.getElementById('btn-simpan-siswa').textContent = 'Simpan Siswa';
+      document.getElementById('btn-batal-edit').style.display = 'none';
+    }
+
+    async function hapusSiswaDc(idx) {
+      const s = dcData.siswa[idx];
+      if (!s || !confirm(`Hapus siswa "${s.nama}"?`)) return;
+      dcData.siswa.splice(idx, 1);
+      dcData.jadwal = buildJadwalBelajarFromSiswa(dcData.siswa, dcData.mapel);
+      await saveDataAsync(dcData);
+      refreshDcUI();
+      setFeedback(`Siswa "${s.nama}" berhasil dihapus.`);
+    }
+
+    document.getElementById('form-siswa-dc').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const idx = Number(document.getElementById('edit-index').value);
+      const nis = document.getElementById('s-nis').value.trim();
+      const nama = document.getElementById('s-nama').value.trim();
+      const gender = document.getElementById('s-gender').value;
+      const kelas = document.getElementById('s-kelas').value.trim();
+      const jurusan = document.getElementById('s-jurusan').value.trim();
+      const tingkat = document.getElementById('s-tingkat').value;
+
+      if (idx >= 0 && dcData.siswa[idx]) {
+        dcData.siswa[idx] = { ...dcData.siswa[idx], nis, nama, gender, kelas, jurusan, tingkat };
+        setFeedback(`Data "${nama}" berhasil diperbarui.`);
+      } else {
+        dcData.siswa.push({
           nis,
           nama,
           gender,
           kelas,
           jurusan,
           tingkat,
-          nilai: buildNilaiDefaultUntukSiswa(tingkat, jurusan, mapelList)
-        };
-      });
-
-      data.siswa = replaceAll ? imported : [...(data.siswa || []), ...imported];
-      data._source = 'data-center-import';
-
-      // Pastikan rombel ikut punya kelas baru jika belum ada
-      const existingKelas = new Set((data.rombel || []).map((r) => r.kelas));
-      imported.forEach((s) => {
-        if (!existingKelas.has(s.kelas)) {
-          existingKelas.add(s.kelas);
-          data.rombel.push({
-            tingkat: s.tingkat,
-            nisPrefix: s.nis.slice(0, 2) || '26',
-            jurusan: s.jurusan,
-            kelas: s.kelas,
-            jumlah: 1
-          });
-        }
-      });
-
-      saveData(data);
-      currentDcData = data;
-      refreshStats();
-
-      document.getElementById('dc-status').textContent =
-        `Berhasil ${replaceAll ? 'mengganti' : 'menambahkan'} ${imported.length} siswa ke data aktif. Buka Bank Nilai Siswa untuk melihat hasilnya.`;
-    }
-
-    function regenerateJadwal() {
-      const data = currentDcData || loadData();
-      if (typeof buildJadwalBelajar === 'function') {
-        data.jadwal = buildJadwalBelajar(data.rombel || [], data.mapel || []);
-        saveData(data);
-        currentDcData = data;
-        refreshStats();
-        document.getElementById('dc-status').textContent =
-          `Jadwal berhasil di-generate ulang (${data.jadwal.length} slot).`;
+          nilai: buildDefaultNilaiForSiswa(tingkat, jurusan, dcData.mapel)
+        });
+        setFeedback(`Siswa baru "${nama}" berhasil ditambahkan.`);
       }
+
+      dcData.jadwal = buildJadwalBelajarFromSiswa(dcData.siswa, dcData.mapel);
+      await saveDataAsync(dcData);
+      batalEditSiswa();
+      refreshDcUI();
+    });
+
+    function normalizeHeader(obj) {
+      const out = {};
+      Object.keys(obj).forEach((k) => {
+        out[k.toLowerCase().trim()] = String(obj[k] ?? '').trim();
+      });
+      return out;
     }
 
-    function exportDataJson() {
-      const data = currentDcData || loadData();
-      const compact = {
-        rombel: data.rombel,
-        mapel: data.mapel,
-        inventaris: data.inventaris,
-        transaksiAtk: data.transaksiAtk,
-        tiketCs: data.tiketCs,
-        siswa: (data.siswa || []).map((s) => ({
-          nis: s.nis,
-          nama: s.nama,
-          gender: s.gender,
-          kelas: s.kelas,
-          jurusan: s.jurusan,
-          tingkat: s.tingkat,
-          nilai: (s.nilai || []).map((n) => ({
-            mapelId: n.mapelId,
-            tugas: n.tugas,
-            praktik: n.praktik,
-            ujian: n.ujian,
-            catatan: n.catatan,
-            p: Array.isArray(n.p)
-              ? n.p
-              : Array.isArray(n.pertemuan)
-                ? n.pertemuan.map((x) => x.nilai)
-                : []
-          }))
-        })),
-        jadwal: data.jadwal || []
-      };
-
-      const blob = new Blob([JSON.stringify(compact, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'edubank-data.json';
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    document.getElementById('file-import-json').addEventListener('change', async (e) => {
+    document.getElementById('file-upload-sheet').addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        const text = await file.text();
-        const parsed = JSON.parse(text);
-        const merged = Object.assign(structuredClone(DEFAULT_DATA), parsed, { _source: file.name });
-        saveData(merged);
-        currentDcData = merged;
-        refreshStats();
-        document.getElementById('dc-status').textContent =
-          `Berhasil mengimpor ${file.name} (${(merged.siswa || []).length} siswa).`;
+        const buffer = await file.arrayBuffer();
+        const workbook = XLSX.read(buffer, { type: 'array' });
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+        if (!rows.length) {
+          alert('File Excel/CSV kosong.');
+          return;
+        }
+
+        const imported = rows.map((rawRow, i) => {
+          const r = normalizeHeader(rawRow);
+          const nis = r.nis || r['no induk'] || r.id || `26${String(i + 1).padStart(4, '0')}`;
+          const nama = r.nama || r['nama lengkap'] || r['nama siswa'] || `Siswa ${nis}`;
+          const genderRaw = (r.gender || r.jk || r['jenis kelamin'] || 'L').toUpperCase();
+          const gender = genderRaw.startsWith('P') ? 'P' : 'L';
+          const kelas = r.kelas || 'X TKJ 1';
+          const jurusan = r.jurusan || kelas.split(' ')[1] || 'TKJ';
+          const tingkat = (r.tingkat || kelas.split(' ')[0] || 'X').toUpperCase();
+
+          return {
+            nis,
+            nama,
+            gender,
+            kelas,
+            jurusan,
+            tingkat,
+            nilai: buildDefaultNilaiForSiswa(tingkat, jurusan, dcData.mapel)
+          };
+        });
+
+        const gantiSemua = confirm(
+          `Ditemukan ${imported.length} baris dari "${file.name}".\n\nKlik OK untuk MENGGANTI semua data siswa dengan file ini.\nKlik Cancel untuk MENAMBAHKAN ke daftar yang sudah ada.`
+        );
+
+        dcData.siswa = gantiSemua ? imported : [...dcData.siswa, ...imported];
+        dcData.jadwal = buildJadwalBelajarFromSiswa(dcData.siswa, dcData.mapel);
+        await saveDataAsync(dcData);
+        refreshDcUI();
+        setFeedback(`Berhasil memuat ${imported.length} siswa dari "${file.name}". Langsung cek di Bank Nilai Siswa!`);
       } catch (err) {
-        alert('File JSON tidak valid: ' + err.message);
+        alert('Gagal membaca file Excel/CSV: ' + err.message);
       }
       e.target.value = '';
     });
 
+    function downloadExcel() {
+      const rows = (dcData.siswa || []).map((s) => ({
+        NIS: s.nis,
+        Nama: s.nama,
+        Gender: s.gender,
+        Kelas: s.kelas,
+        Jurusan: s.jurusan,
+        Tingkat: s.tingkat
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'DataSiswa');
+      XLSX.writeFile(wb, 'EduBank_Data_Siswa.xlsx');
+    }
+
+    document.getElementById('dc-cari').addEventListener('input', renderTableDc);
+    document.getElementById('dc-filter-kelas').addEventListener('change', renderTableDc);
+
     (async () => {
-      currentDcData = await loadDataCenterAsync();
-      refreshStats();
+      dcData = await loadDataCenterAsync();
+      refreshDcUI();
     })();
   </script>
 </body>
