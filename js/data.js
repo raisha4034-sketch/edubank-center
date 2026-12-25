@@ -227,6 +227,26 @@ const NAMA_BELAKANG = [
   "Dahlan", "Darwis", "Effendi", "Fadli", "Farid", "Gaffar", "Ghani", "Hadi", "Halim", "Hamid", "Haris", "Hasan", "Hasyim"
 ];
 
+function ensureMapelSilabus(mapelList) {
+  const templates = [
+    { topik: "Orientasi, kontrak belajar & fondasi konsep", tugas: false },
+    { topik: "Pendalaman teori & analisis studi kasus", tugas: true },
+    { topik: "Praktik terarah tahap 1 & verifikasi langkah", tugas: true },
+    { topik: "Evaluasi formatif & perbaikan kesalahan umum", tugas: false },
+    { topik: "Praktik mandiri / proyek mini terukur", tugas: true },
+    { topik: "Presentasi hasil, refleksi & rekap capaian", tugas: true }
+  ];
+  mapelList.forEach((m) => {
+    if (!Array.isArray(m.silabusPertemuan) || m.silabusPertemuan.length < 6) {
+      m.silabusPertemuan = templates.map((t, i) => ({
+        ke: i + 1,
+        topik: `${m.nama} — ${t.topik}`,
+        tugas: t.tugas
+      }));
+    }
+  });
+}
+
 function buildDummySiswa(rombelList, mapelList) {
   const rand = createSeededRandom(20261225);
   const seqByPrefix = { "26": 1, "25": 1, "24": 1 };
@@ -252,7 +272,6 @@ function buildDummySiswa(rombelList, mapelList) {
         const d = poolDepan[Math.floor(rand() * poolDepan.length)];
         const t = NAMA_TENGAH[Math.floor(rand() * NAMA_TENGAH.length)];
         const b = NAMA_BELAKANG[Math.floor(rand() * NAMA_BELAKANG.length)];
-        // Pastikan tidak ada pengulangan kata di dalam 1 nama
         if (d !== t && t !== b && d !== b) {
           nama = `${d} ${t} ${b}`;
         }
@@ -264,20 +283,17 @@ function buildDummySiswa(rombelList, mapelList) {
       }
       usedFullNames.add(nama);
 
-      const nilai = paketMapel.map((m, mIdx) => {
+      const nilai = paketMapel.map((m) => {
         const base = 66 + Math.floor(rand() * 29);
-        const pertemuan = Array.from({ length: 6 }, (_, pIdx) => ({
-          ke: pIdx + 1,
-          materi: `${m.nama} — Topik Pertemuan ${pIdx + 1}`,
-          adaTugas: (pIdx + mIdx) % 2 === 0,
-          nilai: Math.max(58, Math.min(98, base + Math.floor(rand() * 11) - 5))
-        }));
+        const p = Array.from({ length: 6 }, () =>
+          Math.max(58, Math.min(98, base + Math.floor(rand() * 11) - 5))
+        );
         return {
           mapelId: m.id,
           tugas: base,
           praktik: Math.min(100, base + 2),
           ujian: Math.max(55, base - 2),
-          pertemuan,
+          p,
           catatan: base >= 78 ? "Stabil" : "Perlu pendampingan"
         };
       });
@@ -333,5 +349,8 @@ function buildJadwalBelajar(rombelList, mapelList) {
   return jadwal;
 }
 
-DEFAULT_DATA.siswa = buildDummySiswa(DEFAULT_DATA.rombel, DEFAULT_DATA.mapel);
-DEFAULT_DATA.jadwal = buildJadwalBelajar(DEFAULT_DATA.rombel, DEFAULT_DATA.mapel);
+(function initDefaultData() {
+  ensureMapelSilabus(DEFAULT_DATA.mapel);
+  DEFAULT_DATA.siswa = buildDummySiswa(DEFAULT_DATA.rombel, DEFAULT_DATA.mapel);
+  DEFAULT_DATA.jadwal = buildJadwalBelajar(DEFAULT_DATA.rombel, DEFAULT_DATA.mapel);
+})();
