@@ -17,11 +17,11 @@
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <button type="button" onclick="togglePanelNilai()" class="btn btn-primary">+ Nabung / Update Nilai</button>
+        <a href="data-center.html" class="btn btn-outline">🗄️ Data Center</a>
         <button type="button" onclick="window.print()" class="btn btn-outline">🖨️ Cetak Buku A5</button>
       </div>
     </header>
 
-    <!-- 2. Form Nabung/Update Nilai (Muncul saat diklik) -->
     <section class="card no-print collapse-panel" id="panel-form-nilai">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
         <h3 style="font-size:16px;">Nabung / Update Nilai Pertemuan</h3>
@@ -64,7 +64,6 @@
       </form>
     </section>
 
-    <!-- 3. Menu Jurusan -> Kelas -> Nama Siswa -->
     <section class="card no-print screen-only">
       <h3 style="font-size:16px;margin-bottom:12px;">Direktori Siswa (Jurusan → Kelas → Nama A–Z)</h3>
       <div class="form-grid">
@@ -81,10 +80,9 @@
           <input type="text" id="cari-siswa" class="form-control" placeholder="Ketik nama..." />
         </div>
       </div>
-      <div id="daftar-nama-siswa" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;"></div>
+      <div id="daftar-nama-siswa" class="student-list-vertical"></div>
     </section>
 
-    <!-- 4. Tabel Bank Nilai Siswa Terpilih -->
     <section class="card screen-only">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
         <div>
@@ -108,7 +106,7 @@
               <th>Kelas</th>
               <th>Jurusan</th>
               <th>Mapel</th>
-              <th>P1 (Materi/Tugas)</th>
+              <th>P1</th>
               <th>P2</th>
               <th>P3</th>
               <th>P4</th>
@@ -123,7 +121,6 @@
       </div>
     </section>
 
-    <!-- 5. Template Buku Nilai Fisik A5 (Muncul saat Print) -->
     <section class="buku-a5-wrapper" id="buku-a5-container"></section>
   </main>
 
@@ -132,40 +129,36 @@
   <script>
     renderSidebar('bank-nilai');
 
+    let activeData = null;
     let siswaAktifNis = null;
 
     function getKkmByKelas(kelas) {
-      if (kelas.startsWith('XII ')) return 78;
-      if (kelas.startsWith('XI ')) return 75;
+      if ((kelas || '').startsWith('XII ')) return 78;
+      if ((kelas || '').startsWith('XI ')) return 75;
       return 70;
     }
 
-    function ensureGenderAndPertemuan(data) {
-      let changed = false;
-      data.siswa.forEach((s, idx) => {
-        if (!s.gender) {
-          s.gender = idx % 2 === 0 ? 'P' : 'L';
-          changed = true;
-        }
-        s.nilai.forEach((n, mIdx) => {
-          if (!Array.isArray(n.pertemuan) || n.pertemuan.length < 6) {
-            const m = data.mapel.find((mp) => mp.id === n.mapelId);
-            const topikList = [
-              ...(m?.semester?.semester1 || []).map((x) => x.topik),
-              ...(m?.semester?.semester2 || []).map((x) => x.topik)
-            ];
-            const base = Number(n.praktik || n.tugas || 76);
-            n.pertemuan = Array.from({ length: 6 }, (_, pIdx) => ({
+    function ensurePertemuanSiswa(data) {
+      const mapelMap = new Map((data.mapel || []).map((m) => [m.id, m]));
+      (data.siswa || []).forEach((s, idx) => {
+        if (!s.gender) s.gender = idx % 2 === 0 ? 'P' : 'L';
+        (s.nilai || []).forEach((n, mIdx) => {
+          if (Array.isArray(n.pertemuan) && n.pertemuan.length >= 6) return;
+          const m = mapelMap.get(n.mapelId);
+          const scores = Array.isArray(n.p) && n.p.length
+            ? n.p
+            : [n.tugas || 75, n.praktik || 75, n.ujian || 75, 75, 75, 75];
+          n.pertemuan = Array.from({ length: 6 }, (_, pIdx) => {
+            const sil = m?.silabusPertemuan?.[pIdx];
+            return {
               ke: pIdx + 1,
-              materi: topikList[pIdx] || `Materi Pertemuan ${pIdx + 1}`,
-              adaTugas: pIdx % 2 === 0,
-              nilai: Math.max(55, Math.min(98, base + ((idx + mIdx + pIdx) % 9) - 5))
-            }));
-            changed = true;
-          }
+              materi: sil?.topik || `${m?.nama || 'Mapel'} — Topik Pertemuan ${pIdx + 1}`,
+              adaTugas: sil ? Boolean(sil.tugas) : (pIdx + mIdx) % 2 === 0,
+              nilai: Number(scores[pIdx] ?? 75)
+            };
+          });
         });
       });
-      if (changed) saveData(data);
     }
 
     function togglePanelNilai() {
@@ -173,54 +166,61 @@
     }
 
     function initMenus() {
-      const data = loadData();
-      ensureGenderAndPertemuan(data);
+      const data = activeData || loadData();
+      activeData = data;
+      ensurePertemuanSiswa(data);
 
       const jurSelect = document.getElementById('menu-jurusan');
-      const jurList = [...new Set(data.siswa.map((s) => s.jurusan))].sort((a, b) => a.localeCompare(b, 'id'));
+      const jurList = [...new Set((data.siswa || []).map((s) => s.jurusan).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, 'id'));
       jurSelect.innerHTML = jurList.map((j) => `<option value="${j}">${j}</option>`).join('');
 
-      document.getElementById('pilih-mapel').innerHTML = data.mapel
-        .map((m) => `<option value="${m.id}">${m.nama} (${m.jurusan})</option>`)
+      document.getElementById('pilih-mapel').innerHTML = (data.mapel || [])
+        .map((m) => `<option value="${m.id}">${m.nama} (${m.tingkat || '-'} • ${m.jurusan})</option>`)
         .join('');
 
       populateKelasMenu();
     }
 
     function populateKelasMenu() {
-      const data = loadData();
+      const data = activeData || loadData();
       const jur = document.getElementById('menu-jurusan').value;
       const kelasSelect = document.getElementById('menu-kelas');
-      const kelasList = [...new Set(data.siswa.filter((s) => s.jurusan === jur).map((s) => s.kelas))]
-        .sort((a, b) => a.localeCompare(b, 'id'));
+      const kelasList = [...new Set((data.siswa || []).filter((s) => s.jurusan === jur).map((s) => s.kelas))]
+        .sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
       kelasSelect.innerHTML = kelasList.map((k) => `<option value="${k}">${k}</option>`).join('');
       renderDaftarSiswa();
     }
 
     function renderDaftarSiswa() {
-      const data = loadData();
+      const data = activeData || loadData();
       const jur = document.getElementById('menu-jurusan').value;
       const kelas = document.getElementById('menu-kelas').value;
       const q = document.getElementById('cari-siswa').value.trim().toLowerCase();
 
-      const list = data.siswa
-        .filter((s) => s.jurusan === jur && s.kelas === kelas && s.nama.toLowerCase().includes(q))
-        .sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
+      const list = (data.siswa || [])
+        .filter((s) => s.jurusan === jur && s.kelas === kelas && (s.nama || '').toLowerCase().includes(q))
+        .sort((a, b) => (a.nama || '').localeCompare(b.nama || '', 'id'));
 
       document.getElementById('pilih-siswa').innerHTML = list
-        .map((s) => `<option value="${s.nis}">${s.nama} (${s.nis})</option>`)
+        .map((s) => `<option value="${s.nis}">${s.nis} — ${s.nama} (${s.gender || 'P'})</option>`)
         .join('');
 
       const container = document.getElementById('daftar-nama-siswa');
-      container.innerHTML = list
-        .map(
-          (s) => `
-        <button type="button" class="btn btn-sm ${s.nis === siswaAktifNis ? 'btn-primary' : 'btn-outline'}" onclick="pilihSiswa('${s.nis}')">
-          ${s.nama}
-        </button>
-      `
-        )
-        .join('');
+      container.innerHTML =
+        list
+          .map(
+            (s, idx) => `
+          <button type="button" class="student-row-btn ${s.nis === siswaAktifNis ? 'active' : ''}" onclick="pilihSiswa('${s.nis}')">
+            <div>
+              <strong>${idx + 1}. ${s.nama}</strong>
+              <div class="student-meta">NIS: ${s.nis} • JK: ${s.gender === 'L' ? 'Laki-laki' : 'Perempuan'}</div>
+            </div>
+            <span class="student-meta">${s.kelas} • ${s.jurusan}</span>
+          </button>
+        `
+          )
+          .join('') || '<div class="student-meta">Tidak ada siswa yang cocok.</div>';
 
       if (!siswaAktifNis && list[0]) {
         pilihSiswa(list[0].nis);
@@ -237,19 +237,20 @@
     }
 
     function renderBankNilai() {
-      const data = loadData();
-      const siswa = data.siswa.find((s) => s.nis === siswaAktifNis) || data.siswa[0];
+      const data = activeData || loadData();
+      const siswa = (data.siswa || []).find((s) => s.nis === siswaAktifNis) || (data.siswa || [])[0];
       if (!siswa) return;
       siswaAktifNis = siswa.nis;
 
       const kkm = getKkmByKelas(siswa.kelas);
       document.getElementById('badge-kkm').textContent = `KKM ${siswa.kelas}: ${kkm}`;
       document.getElementById('judul-siswa-aktif').textContent = `${siswa.nama} (${siswa.nis})`;
-      document.getElementById('sub-siswa-aktif').textContent = `Jenis Kelamin: ${siswa.gender === 'L' ? 'Laki-laki' : 'Perempuan'} • Kelas: ${siswa.kelas} • Jurusan: ${siswa.jurusan}`;
+      document.getElementById('sub-siswa-aktif').textContent =
+        `NIS: ${siswa.nis} • Jenis Kelamin: ${siswa.gender === 'L' ? 'Laki-laki' : 'Perempuan'} • Kelas: ${siswa.kelas} • Jurusan: ${siswa.jurusan}`;
 
       let totalSeluruh = 0;
-      const rows = siswa.nilai.map((n, idx) => {
-        const m = data.mapel.find((mp) => mp.id === n.mapelId) || { nama: n.mapelId };
+      const rows = (siswa.nilai || []).map((n, idx) => {
+        const m = (data.mapel || []).find((mp) => mp.id === n.mapelId) || { nama: n.mapelId };
         const pList = n.pertemuan || [];
         const jumlah = pList.reduce((acc, p) => acc + Number(p.nilai || 0), 0);
         const rata = pList.length ? (jumlah / pList.length).toFixed(1) : '0.0';
@@ -260,7 +261,7 @@
           if (!p) return '<td>-</td>';
           const fail = Number(p.nilai) < kkm;
           return `
-            <td class="${fail ? 'nilai-kkm-fail' : ''}" title="${p.materi} (${p.adaTugas ? 'Ada Tugas' : 'Tanpa Tugas'})">
+            <td class="${fail ? 'nilai-kkm-fail' : ''}" title="${(p.materi || '').replace(/"/g, '&quot;')} (${p.adaTugas ? 'Ada Tugas' : 'Tanpa Tugas'})">
               ${p.nilai}<br><small style="opacity:0.8">${p.adaTugas ? 'Tugas' : 'No Tugas'}</small>
             </td>
           `;
@@ -286,11 +287,15 @@
       document.getElementById('tabel-bank-nilai-body').innerHTML =
         rows.join('') || `<tr><td colspan="14" style="text-align:center;">Belum ada data nilai.</td></tr>`;
 
-      renderBukuA5(siswa, data.mapel, kkm);
+      renderBukuA5(siswa, data.mapel || [], kkm);
     }
 
     function renderBukuA5(siswa, mapelList, kkm) {
-      const mapelJurusan = mapelList.filter((m) => m.jurusan === siswa.jurusan || m.jurusan === 'Umum');
+      const mapelJurusan = mapelList.filter(
+        (m) => (m.jurusan === siswa.jurusan || m.jurusan === 'Umum') && (!m.tingkat || m.tingkat === siswa.tingkat)
+      );
+      const listMapel = mapelJurusan.length ? mapelJurusan : mapelList.slice(0, 10);
+
       const cover = `
         <article class="a5-page">
           <div style="text-align:center;margin-top:40px;">
@@ -301,6 +306,7 @@
           <div style="border:1px solid #334155;padding:12px;border-radius:6px;font-size:12px;">
             <div><strong>Nama:</strong> ${siswa.nama}</div>
             <div><strong>NIS:</strong> ${siswa.nis}</div>
+            <div><strong>Jenis Kelamin:</strong> ${siswa.gender === 'L' ? 'Laki-laki' : 'Perempuan'}</div>
             <div><strong>Kelas / Jurusan:</strong> ${siswa.kelas} — ${siswa.jurusan}</div>
             <div><strong>Acuan KKM:</strong> ${kkm}</div>
           </div>
@@ -326,9 +332,9 @@
         </article>
       `;
 
-      const lembarMapel = mapelJurusan
+      const lembarMapel = listMapel
         .map((m) => {
-          const n = siswa.nilai.find((x) => x.mapelId === m.id);
+          const n = (siswa.nilai || []).find((x) => x.mapelId === m.id);
           const pList = n?.pertemuan || [];
           const rows = Array.from({ length: 6 }, (_, i) => {
             const p = pList[i];
@@ -382,19 +388,19 @@
 
     document.getElementById('form-nilai').addEventListener('submit', (e) => {
       e.preventDefault();
-      const data = loadData();
+      const data = activeData || loadData();
       const nis = document.getElementById('pilih-siswa').value;
       const mapelId = document.getElementById('pilih-mapel').value;
       const pIdx = Number(document.getElementById('pilih-pertemuan').value);
       const nilaiBaru = Number(document.getElementById('nilai-pertemuan').value);
       const adaTugas = document.getElementById('status-tugas').value === 'Ada Tugas';
 
-      const siswa = data.siswa.find((s) => s.nis === nis);
+      const siswa = (data.siswa || []).find((s) => s.nis === nis);
       if (!siswa) return;
 
-      let record = siswa.nilai.find((n) => n.mapelId === mapelId);
+      let record = (siswa.nilai || []).find((n) => n.mapelId === mapelId);
       if (!record) {
-        record = { mapelId, tugas: nilaiBaru, praktik: nilaiBaru, ujian: nilaiBaru, pertemuan: [] };
+        record = { mapelId, tugas: nilaiBaru, praktik: nilaiBaru, ujian: nilaiBaru, pertemuan: [], p: [0, 0, 0, 0, 0, 0] };
         siswa.nilai.push(record);
       }
       if (!Array.isArray(record.pertemuan) || record.pertemuan.length < 6) {
@@ -407,13 +413,15 @@
       }
       record.pertemuan[pIdx].nilai = nilaiBaru;
       record.pertemuan[pIdx].adaTugas = adaTugas;
+      record.p = record.pertemuan.map((x) => x.nilai);
 
+      activeData = data;
       saveData(data);
       siswaAktifNis = nis;
       renderBankNilai();
       togglePanelNilai();
       e.target.reset();
-      alert('Nilai pertemuan tersimpan!');
+      alert('Nilai pertemuan tersimpan di sesi aktif!');
     });
 
     document.getElementById('menu-jurusan').addEventListener('change', () => {
@@ -426,7 +434,10 @@
     });
     document.getElementById('cari-siswa').addEventListener('input', renderDaftarSiswa);
 
-    initMenus();
+    (async () => {
+      activeData = await loadDataCenterAsync();
+      initMenus();
+    })();
   </script>
 </body>
 </html>
