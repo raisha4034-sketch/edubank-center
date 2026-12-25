@@ -14,14 +14,11 @@
     <header class="page-header">
       <div>
         <h1>Data Center</h1>
-        <p>Upload file Excel (.xlsx) / CSV dari Google Sheets, lihat & edit langsung, otomatis tersambung ke Bank Nilai dan Guru & Mapel.</p>
+        <p>Pusat data siswa, guru, dan mapel. Upload Excel/CSV, edit langsung, otomatis tersambung ke Bank Nilai dan Guru & Mapel.</p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <label class="btn btn-primary" style="cursor:pointer;margin:0;">
-          📤 Upload Excel / CSV
-          <input type="file" id="file-upload-sheet" accept=".xlsx,.xls,.csv" style="display:none;" />
-        </label>
-        <button type="button" class="btn btn-outline" onclick="downloadExcel()">⬇️ Download Excel (.xlsx)</button>
+        <a href="bank-nilai.html" class="btn btn-outline">📘 Bank Nilai</a>
+        <a href="mapel-guru.html" class="btn btn-outline">👩‍🏫 Detail Silabus P1–P6</a>
       </div>
     </header>
 
@@ -52,83 +49,197 @@
       </div>
     </section>
 
-    <section class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-        <h3 style="font-size:16px;" id="judul-form-siswa">Tambah / Edit Data Siswa Langsung</h3>
-        <button type="button" class="btn btn-outline btn-sm" onclick="batalEditSiswa()" id="btn-batal-edit" style="display:none;">Batal Edit</button>
+    <section class="card" style="padding:12px 16px;">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" id="tab-btn-siswa" onclick="switchTab('siswa')">👩‍🎓 Data Siswa</button>
+        <button type="button" class="btn btn-outline" id="tab-btn-mapel" onclick="switchTab('mapel')">👩‍🏫 Guru & Mapel</button>
       </div>
-      <p style="color:var(--text-muted);font-size:12px;margin-bottom:12px;">
-        Format kolom Excel/Google Sheets yang dikenali otomatis: <strong>NIS</strong>, <strong>Nama</strong>, <strong>Gender</strong> (L/P), <strong>Kelas</strong> (contoh: X TKJ 1), <strong>Jurusan</strong> (contoh: TKJ), <strong>Tingkat</strong> (X/XI/XII).
-      </p>
-      <form id="form-siswa-dc">
-        <input type="hidden" id="edit-index" value="-1" />
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="s-nis">NIS</label>
-            <input type="text" id="s-nis" class="form-control" placeholder="260001" required />
+    </section>
+
+    <!-- ================= TAB DATA SISWA ================= -->
+    <div id="tab-siswa">
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <h3 style="font-size:16px;" id="judul-form-siswa">Tambah / Edit Data Siswa Langsung</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <label class="btn btn-primary btn-sm" style="cursor:pointer;margin:0;">
+              📤 Upload Siswa (Excel/CSV)
+              <input type="file" id="file-upload-siswa" accept=".xlsx,.xls,.csv" style="display:none;" />
+            </label>
+            <button type="button" class="btn btn-outline btn-sm" onclick="downloadExcelSiswa()">⬇️ Download Siswa (.xlsx)</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="batalEditSiswa()" id="btn-batal-edit-siswa" style="display:none;">Batal Edit</button>
           </div>
-          <div class="form-group">
-            <label for="s-nama">Nama Lengkap</label>
-            <input type="text" id="s-nama" class="form-control" placeholder="Nama siswa..." required />
+        </div>
+        <p style="color:var(--text-muted);font-size:12px;margin-bottom:12px;">
+          Kolom Excel/CSV siswa: <strong>NIS</strong>, <strong>Nama</strong>, <strong>Gender</strong> (L/P), <strong>Kelas</strong>, <strong>Jurusan</strong>, <strong>Tingkat</strong> (X/XI/XII).
+        </p>
+        <form id="form-siswa-dc">
+          <input type="hidden" id="edit-index-siswa" value="-1" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="s-nis">NIS</label>
+              <input type="text" id="s-nis" class="form-control" placeholder="260001" required />
+            </div>
+            <div class="form-group">
+              <label for="s-nama">Nama Lengkap</label>
+              <input type="text" id="s-nama" class="form-control" placeholder="Nama siswa..." required />
+            </div>
+            <div class="form-group">
+              <label for="s-gender">Jenis Kelamin</label>
+              <select id="s-gender" class="form-control">
+                <option value="L">Laki-laki (L)</option>
+                <option value="P">Perempuan (P)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="s-kelas">Kelas</label>
+              <input type="text" id="s-kelas" class="form-control" placeholder="X TKJ 1" required />
+            </div>
+            <div class="form-group">
+              <label for="s-jurusan">Jurusan</label>
+              <input type="text" id="s-jurusan" class="form-control" placeholder="TKJ" required />
+            </div>
+            <div class="form-group">
+              <label for="s-tingkat">Tingkat</label>
+              <select id="s-tingkat" class="form-control">
+                <option value="X">X</option>
+                <option value="XI">XI</option>
+                <option value="XII">XII</option>
+              </select>
+            </div>
           </div>
-          <div class="form-group">
-            <label for="s-gender">Jenis Kelamin</label>
-            <select id="s-gender" class="form-control">
-              <option value="L">Laki-laki (L)</option>
-              <option value="P">Perempuan (P)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="s-kelas">Kelas</label>
-            <input type="text" id="s-kelas" class="form-control" placeholder="X TKJ 1" required />
-          </div>
-          <div class="form-group">
-            <label for="s-jurusan">Jurusan</label>
-            <input type="text" id="s-jurusan" class="form-control" placeholder="TKJ" required />
-          </div>
-          <div class="form-group">
-            <label for="s-tingkat">Tingkat</label>
-            <select id="s-tingkat" class="form-control">
-              <option value="X">X</option>
-              <option value="XI">XI</option>
-              <option value="XII">XII</option>
+          <button type="submit" class="btn btn-primary" id="btn-simpan-siswa">Simpan Siswa</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+          <h3 style="font-size:16px;">Daftar Data Siswa</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <input type="text" id="dc-cari-siswa" class="form-control" placeholder="Cari nama / NIS..." style="max-width:220px;" />
+            <select id="dc-filter-kelas" class="form-control" style="max-width:170px;">
+              <option value="ALL">Semua Kelas</option>
             </select>
           </div>
         </div>
-        <button type="submit" class="btn btn-primary" id="btn-simpan-siswa">Simpan Siswa</button>
-      </form>
-      <div id="dc-feedback" style="margin-top:12px;font-size:13px;color:var(--text-muted);"></div>
-    </section>
-
-    <section class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
-        <h3 style="font-size:16px;">Daftar Data Siswa (Tersambung ke Bank Nilai)</h3>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <input type="text" id="dc-cari" class="form-control" placeholder="Cari nama / NIS..." style="max-width:220px;" />
-          <select id="dc-filter-kelas" class="form-control" style="max-width:170px;">
-            <option value="ALL">Semua Kelas</option>
-          </select>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>NIS</th>
+                <th>Nama Lengkap</th>
+                <th>JK</th>
+                <th>Kelas</th>
+                <th>Jurusan</th>
+                <th>Tingkat</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="dc-siswa-body"></tbody>
+          </table>
         </div>
-      </div>
+      </section>
+    </div>
 
-      <div class="table-responsive">
-        <table>
-          <thead>
-            <tr>
-              <th>No</th>
-              <th>NIS</th>
-              <th>Nama Lengkap</th>
-              <th>JK</th>
-              <th>Kelas</th>
-              <th>Jurusan</th>
-              <th>Tingkat</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="dc-table-body"></tbody>
-        </table>
-      </div>
-    </section>
+    <!-- ================= TAB GURU & MAPEL ================= -->
+    <div id="tab-mapel" style="display:none;">
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <h3 style="font-size:16px;" id="judul-form-mapel">Tambah / Edit Guru & Mapel Langsung</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <label class="btn btn-primary btn-sm" style="cursor:pointer;margin:0;">
+              📤 Upload Guru & Mapel (Excel/CSV)
+              <input type="file" id="file-upload-mapel" accept=".xlsx,.xls,.csv" style="display:none;" />
+            </label>
+            <button type="button" class="btn btn-outline btn-sm" onclick="downloadExcelMapel()">⬇️ Download Guru & Mapel (.xlsx)</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="batalEditMapel()" id="btn-batal-edit-mapel" style="display:none;">Batal Edit</button>
+          </div>
+        </div>
+        <p style="color:var(--text-muted);font-size:12px;margin-bottom:12px;">
+          Kolom Excel/CSV guru & mapel: <strong>ID</strong> (opsional), <strong>Tingkat</strong> (X/XI/XII), <strong>Jurusan</strong> (Umum/TKJ/AKL/OTKP/Tata Busana/TO/Teknik Elektronika), <strong>Mapel</strong>, <strong>Guru</strong>, <strong>Tugas</strong>, <strong>Praktik</strong>, <strong>Ujian</strong>.
+        </p>
+        <form id="form-mapel-dc">
+          <input type="hidden" id="edit-index-mapel" value="-1" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="m-tingkat">Tingkat</label>
+              <select id="m-tingkat" class="form-control">
+                <option value="X">X</option>
+                <option value="XI">XI</option>
+                <option value="XII">XII</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="m-jurusan">Jurusan</label>
+              <select id="m-jurusan" class="form-control">
+                <option value="Umum">Umum</option>
+                <option value="TKJ">TKJ</option>
+                <option value="AKL">AKL</option>
+                <option value="OTKP">OTKP</option>
+                <option value="Tata Busana">Tata Busana</option>
+                <option value="TO">TO</option>
+                <option value="Teknik Elektronika">Teknik Elektronika</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="m-nama">Nama Mata Pelajaran</label>
+              <input type="text" id="m-nama" class="form-control" placeholder="Contoh: Pemrograman Dasar (X)" required />
+            </div>
+            <div class="form-group">
+              <label for="m-guru">Nama Guru Pengajar</label>
+              <input type="text" id="m-guru" class="form-control" placeholder="Contoh: Bpk. Andi, S.Kom" required />
+            </div>
+            <div class="form-group">
+              <label for="m-tugas">Bobot Tugas (%)</label>
+              <input type="number" id="m-tugas" class="form-control" min="0" max="100" value="30" required />
+            </div>
+            <div class="form-group">
+              <label for="m-praktik">Bobot Praktik (%)</label>
+              <input type="number" id="m-praktik" class="form-control" min="0" max="100" value="40" required />
+            </div>
+            <div class="form-group">
+              <label for="m-ujian">Bobot Ujian (%)</label>
+              <input type="number" id="m-ujian" class="form-control" min="0" max="100" value="30" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-simpan-mapel">Simpan Guru & Mapel</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+          <h3 style="font-size:16px;">Daftar Guru & Mapel</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <input type="text" id="dc-cari-mapel" class="form-control" placeholder="Cari mapel / guru..." style="max-width:220px;" />
+            <select id="dc-filter-tingkat-mapel" class="form-control" style="max-width:150px;">
+              <option value="ALL">Semua Tingkat</option>
+              <option value="X">Kelas X</option>
+              <option value="XI">Kelas XI</option>
+              <option value="XII">Kelas XII</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Tingkat</th>
+                <th>Jurusan</th>
+                <th>Mata Pelajaran</th>
+                <th>Guru Pengajar</th>
+                <th>Bobot (T/P/U)</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="dc-mapel-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div id="dc-feedback" style="margin-top:8px;font-size:13px;color:var(--text-muted);"></div>
   </main>
 
   <script src="js/data.js"></script>
@@ -143,39 +254,57 @@
       document.getElementById('dc-status-box').textContent = 'Tersimpan';
     }
 
-    function refreshDcUI() {
-      const siswa = dcData.siswa || [];
-      const kelasSet = new Set(siswa.map((s) => s.kelas).filter(Boolean));
-      document.getElementById('dc-kelas').textContent = kelasSet.size;
-      document.getElementById('dc-siswa').textContent = siswa.length;
-      document.getElementById('dc-mapel').textContent = (dcData.mapel || []).length;
-
-      const filterEl = document.getElementById('dc-filter-kelas');
-      const prev = filterEl.value;
-      const sortedKelas = [...kelasSet].sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
-      filterEl.innerHTML = '<option value="ALL">Semua Kelas</option>' +
-        sortedKelas.map((k) => `<option value="${k}">${k}</option>`).join('');
-      if (sortedKelas.includes(prev)) filterEl.value = prev;
-
-      renderTableDc();
+    function switchTab(tab) {
+      const isSiswa = tab === 'siswa';
+      document.getElementById('tab-siswa').style.display = isSiswa ? 'block' : 'none';
+      document.getElementById('tab-mapel').style.display = isSiswa ? 'none' : 'block';
+      document.getElementById('tab-btn-siswa').className = isSiswa ? 'btn btn-primary' : 'btn btn-outline';
+      document.getElementById('tab-btn-mapel').className = isSiswa ? 'btn btn-outline' : 'btn btn-primary';
     }
 
-    function renderTableDc() {
-      const q = document.getElementById('dc-cari').value.trim().toLowerCase();
-      const kFilter = document.getElementById('dc-filter-kelas').value;
-      const list = (dcData.siswa || []).map((s, idx) => ({ ...s, _idx: idx })).filter((s) => {
-        const matchQ = !q || (s.nama || '').toLowerCase().includes(q) || (s.nis || '').toLowerCase().includes(q);
-        const matchK = kFilter === 'ALL' || s.kelas === kFilter;
-        return matchQ && matchK;
-      });
+    function refreshStats() {
+      const siswa = dcData.siswa || [];
+      const mapel = dcData.mapel || [];
+      const kelasSet = new Set(siswa.map((s) => s.kelas).filter(Boolean));
 
-      const tbody = document.getElementById('dc-table-body');
+      document.getElementById('dc-kelas').textContent = kelasSet.size;
+      document.getElementById('dc-siswa').textContent = siswa.length;
+      document.getElementById('dc-mapel').textContent = mapel.length;
+
+      const filterKelas = document.getElementById('dc-filter-kelas');
+      const prevKelas = filterKelas.value;
+      const sortedKelas = [...kelasSet].sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+      filterKelas.innerHTML = '<option value="ALL">Semua Kelas</option>' +
+        sortedKelas.map((k) => `<option value="${k}">${k}</option>`).join('');
+      if (sortedKelas.includes(prevKelas)) filterKelas.value = prevKelas;
+    }
+
+    function normalizeRow(obj) {
+      const out = {};
+      Object.keys(obj).forEach((k) => {
+        out[k.toLowerCase().trim()] = String(obj[k] ?? '').trim();
+      });
+      return out;
+    }
+
+    /* ================= SISWA ================= */
+    function renderTableSiswa() {
+      const q = document.getElementById('dc-cari-siswa').value.trim().toLowerCase();
+      const kFilter = document.getElementById('dc-filter-kelas').value;
+      const list = (dcData.siswa || [])
+        .map((s, idx) => ({ ...s, _idx: idx }))
+        .filter((s) => {
+          const okQ = !q || (s.nama || '').toLowerCase().includes(q) || (s.nis || '').toLowerCase().includes(q);
+          const okK = kFilter === 'ALL' || s.kelas === kFilter;
+          return okQ && okK;
+        });
+
+      const tbody = document.getElementById('dc-siswa-body');
       if (!list.length) {
         tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Belum ada data siswa yang cocok.</td></tr>';
         return;
       }
 
-      // Tampilkan hingga 300 baris per tampilan agar tetap ringan & cepat
       const shown = list.slice(0, 300);
       tbody.innerHTML = shown.map((s, i) => `
         <tr>
@@ -194,32 +323,32 @@
       `).join('');
 
       if (list.length > 300) {
-        tbody.innerHTML += `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);">Menampilkan 300 dari ${list.length} siswa. Gunakan pencarian atau filter kelas untuk melihat sisanya.</td></tr>`;
+        tbody.innerHTML += `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);">Menampilkan 300 dari ${list.length} siswa.</td></tr>`;
       }
     }
 
     function editSiswaDc(idx) {
       const s = dcData.siswa[idx];
       if (!s) return;
-      document.getElementById('edit-index').value = idx;
+      document.getElementById('edit-index-siswa').value = idx;
       document.getElementById('s-nis').value = s.nis;
       document.getElementById('s-nama').value = s.nama;
       document.getElementById('s-gender').value = s.gender === 'P' ? 'P' : 'L';
       document.getElementById('s-kelas').value = s.kelas;
       document.getElementById('s-jurusan').value = s.jurusan;
       document.getElementById('s-tingkat').value = s.tingkat || 'X';
-      document.getElementById('judul-form-siswa').textContent = `Edit Data: ${s.nama}`;
+      document.getElementById('judul-form-siswa').textContent = `Edit Data Siswa: ${s.nama}`;
       document.getElementById('btn-simpan-siswa').textContent = 'Simpan Perubahan';
-      document.getElementById('btn-batal-edit').style.display = 'inline-flex';
+      document.getElementById('btn-batal-edit-siswa').style.display = 'inline-flex';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function batalEditSiswa() {
       document.getElementById('form-siswa-dc').reset();
-      document.getElementById('edit-index').value = '-1';
+      document.getElementById('edit-index-siswa').value = '-1';
       document.getElementById('judul-form-siswa').textContent = 'Tambah / Edit Data Siswa Langsung';
       document.getElementById('btn-simpan-siswa').textContent = 'Simpan Siswa';
-      document.getElementById('btn-batal-edit').style.display = 'none';
+      document.getElementById('btn-batal-edit-siswa').style.display = 'none';
     }
 
     async function hapusSiswaDc(idx) {
@@ -228,13 +357,14 @@
       dcData.siswa.splice(idx, 1);
       dcData.jadwal = buildJadwalBelajarFromSiswa(dcData.siswa, dcData.mapel);
       await saveDataAsync(dcData);
-      refreshDcUI();
-      setFeedback(`Siswa "${s.nama}" berhasil dihapus.`);
+      refreshStats();
+      renderTableSiswa();
+      setFeedback(`Siswa "${s.nama}" dihapus.`);
     }
 
     document.getElementById('form-siswa-dc').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const idx = Number(document.getElementById('edit-index').value);
+      const idx = Number(document.getElementById('edit-index-siswa').value);
       const nis = document.getElementById('s-nis').value.trim();
       const nama = document.getElementById('s-nama').value.trim();
       const gender = document.getElementById('s-gender').value;
@@ -244,7 +374,7 @@
 
       if (idx >= 0 && dcData.siswa[idx]) {
         dcData.siswa[idx] = { ...dcData.siswa[idx], nis, nama, gender, kelas, jurusan, tingkat };
-        setFeedback(`Data "${nama}" berhasil diperbarui.`);
+        setFeedback(`Data siswa "${nama}" diperbarui.`);
       } else {
         dcData.siswa.push({
           nis,
@@ -255,47 +385,33 @@
           tingkat,
           nilai: buildDefaultNilaiForSiswa(tingkat, jurusan, dcData.mapel)
         });
-        setFeedback(`Siswa baru "${nama}" berhasil ditambahkan.`);
+        setFeedback(`Siswa "${nama}" ditambahkan.`);
       }
 
       dcData.jadwal = buildJadwalBelajarFromSiswa(dcData.siswa, dcData.mapel);
       await saveDataAsync(dcData);
       batalEditSiswa();
-      refreshDcUI();
+      refreshStats();
+      renderTableSiswa();
     });
 
-    function normalizeHeader(obj) {
-      const out = {};
-      Object.keys(obj).forEach((k) => {
-        out[k.toLowerCase().trim()] = String(obj[k] ?? '').trim();
-      });
-      return out;
-    }
-
-    document.getElementById('file-upload-sheet').addEventListener('change', async (e) => {
+    document.getElementById('file-upload-siswa').addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       try {
         const buffer = await file.arrayBuffer();
         const workbook = XLSX.read(buffer, { type: 'array' });
-        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { defval: '' });
+        if (!rows.length) return alert('File siswa kosong.');
 
-        if (!rows.length) {
-          alert('File Excel/CSV kosong.');
-          return;
-        }
-
-        const imported = rows.map((rawRow, i) => {
-          const r = normalizeHeader(rawRow);
+        const imported = rows.map((raw, i) => {
+          const r = normalizeRow(raw);
           const nis = r.nis || r['no induk'] || r.id || `26${String(i + 1).padStart(4, '0')}`;
           const nama = r.nama || r['nama lengkap'] || r['nama siswa'] || `Siswa ${nis}`;
-          const genderRaw = (r.gender || r.jk || r['jenis kelamin'] || 'L').toUpperCase();
-          const gender = genderRaw.startsWith('P') ? 'P' : 'L';
+          const gender = (r.gender || r.jk || r['jenis kelamin'] || 'L').toUpperCase().startsWith('P') ? 'P' : 'L';
           const kelas = r.kelas || 'X TKJ 1';
           const jurusan = r.jurusan || kelas.split(' ')[1] || 'TKJ';
           const tingkat = (r.tingkat || kelas.split(' ')[0] || 'X').toUpperCase();
-
           return {
             nis,
             nama,
@@ -307,22 +423,20 @@
           };
         });
 
-        const gantiSemua = confirm(
-          `Ditemukan ${imported.length} baris dari "${file.name}".\n\nKlik OK untuk MENGGANTI semua data siswa dengan file ini.\nKlik Cancel untuk MENAMBAHKAN ke daftar yang sudah ada.`
-        );
-
-        dcData.siswa = gantiSemua ? imported : [...dcData.siswa, ...imported];
+        const ganti = confirm(`Ditemukan ${imported.length} siswa dari "${file.name}".\nOK = Ganti semua siswa\nCancel = Tambahkan ke daftar lama`);
+        dcData.siswa = ganti ? imported : [...dcData.siswa, ...imported];
         dcData.jadwal = buildJadwalBelajarFromSiswa(dcData.siswa, dcData.mapel);
         await saveDataAsync(dcData);
-        refreshDcUI();
-        setFeedback(`Berhasil memuat ${imported.length} siswa dari "${file.name}". Langsung cek di Bank Nilai Siswa!`);
+        refreshStats();
+        renderTableSiswa();
+        setFeedback(`Berhasil memuat ${imported.length} siswa dari "${file.name}".`);
       } catch (err) {
-        alert('Gagal membaca file Excel/CSV: ' + err.message);
+        alert('Gagal baca file siswa: ' + err.message);
       }
       e.target.value = '';
     });
 
-    function downloadExcel() {
+    function downloadExcelSiswa() {
       const rows = (dcData.siswa || []).map((s) => ({
         NIS: s.nis,
         Nama: s.nama,
@@ -337,12 +451,182 @@
       XLSX.writeFile(wb, 'EduBank_Data_Siswa.xlsx');
     }
 
-    document.getElementById('dc-cari').addEventListener('input', renderTableDc);
-    document.getElementById('dc-filter-kelas').addEventListener('change', renderTableDc);
+    /* ================= GURU & MAPEL ================= */
+    function renderTableMapel() {
+      const q = document.getElementById('dc-cari-mapel').value.trim().toLowerCase();
+      const tFilter = document.getElementById('dc-filter-tingkat-mapel').value;
+      const list = (dcData.mapel || [])
+        .map((m, idx) => ({ ...m, _idx: idx }))
+        .filter((m) => {
+          const okQ = !q || (m.nama || '').toLowerCase().includes(q) || (m.guru || '').toLowerCase().includes(q);
+          const okT = tFilter === 'ALL' || m.tingkat === tFilter;
+          return okQ && okT;
+        });
+
+      const tbody = document.getElementById('dc-mapel-body');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Belum ada data guru & mapel yang cocok.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map((m, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><span class="badge badge-primary">Kelas ${m.tingkat}</span></td>
+          <td>${m.jurusan}</td>
+          <td><strong>${m.nama}</strong></td>
+          <td>${m.guru}</td>
+          <td>${m.bobot?.tugas ?? 30}% / ${m.bobot?.praktik ?? 40}% / ${m.bobot?.ujian ?? 30}%</td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="editMapelDc(${m._idx})">Edit</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="hapusMapelDc(${m._idx})">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function editMapelDc(idx) {
+      const m = dcData.mapel[idx];
+      if (!m) return;
+      document.getElementById('edit-index-mapel').value = idx;
+      document.getElementById('m-tingkat').value = m.tingkat || 'X';
+      document.getElementById('m-jurusan').value = m.jurusan || 'Umum';
+      document.getElementById('m-nama').value = m.nama || '';
+      document.getElementById('m-guru').value = m.guru || '';
+      document.getElementById('m-tugas').value = m.bobot?.tugas ?? 30;
+      document.getElementById('m-praktik').value = m.bobot?.praktik ?? 40;
+      document.getElementById('m-ujian').value = m.bobot?.ujian ?? 30;
+      document.getElementById('judul-form-mapel').textContent = `Edit Guru & Mapel: ${m.nama}`;
+      document.getElementById('btn-simpan-mapel').textContent = 'Simpan Perubahan';
+      document.getElementById('btn-batal-edit-mapel').style.display = 'inline-flex';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function batalEditMapel() {
+      document.getElementById('form-mapel-dc').reset();
+      document.getElementById('edit-index-mapel').value = '-1';
+      document.getElementById('judul-form-mapel').textContent = 'Tambah / Edit Guru & Mapel Langsung';
+      document.getElementById('btn-simpan-mapel').textContent = 'Simpan Guru & Mapel';
+      document.getElementById('btn-batal-edit-mapel').style.display = 'none';
+    }
+
+    async function hapusMapelDc(idx) {
+      const m = dcData.mapel[idx];
+      if (!m || !confirm(`Hapus mapel "${m.nama}"?`)) return;
+      dcData.mapel.splice(idx, 1);
+      dcData.jadwal = buildJadwalBelajarFromSiswa(dcData.siswa, dcData.mapel);
+      await saveDataAsync(dcData);
+      refreshStats();
+      renderTableMapel();
+      setFeedback(`Mapel "${m.nama}" dihapus.`);
+    }
+
+    document.getElementById('form-mapel-dc').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const idx = Number(document.getElementById('edit-index-mapel').value);
+      const tingkat = document.getElementById('m-tingkat').value;
+      const jurusan = document.getElementById('m-jurusan').value;
+      const nama = document.getElementById('m-nama').value.trim();
+      const guru = document.getElementById('m-guru').value.trim();
+      const bobot = {
+        tugas: Number(document.getElementById('m-tugas').value),
+        praktik: Number(document.getElementById('m-praktik').value),
+        ujian: Number(document.getElementById('m-ujian').value)
+      };
+
+      if (idx >= 0 && dcData.mapel[idx]) {
+        dcData.mapel[idx] = { ...dcData.mapel[idx], tingkat, jurusan, nama, guru, bobot };
+        setFeedback(`Mapel "${nama}" diperbarui.`);
+      } else {
+        dcData.mapel.push({
+          id: `${tingkat}-M${Date.now().toString().slice(-5)}`,
+          tingkat,
+          jurusan,
+          nama,
+          guru,
+          bobot
+        });
+        setFeedback(`Mapel "${nama}" ditambahkan.`);
+      }
+
+      if (typeof ensureMapelSilabus === 'function') ensureMapelSilabus(dcData.mapel);
+      dcData.jadwal = buildJadwalBelajarFromSiswa(dcData.siswa, dcData.mapel);
+      await saveDataAsync(dcData);
+      batalEditMapel();
+      refreshStats();
+      renderTableMapel();
+    });
+
+    document.getElementById('file-upload-mapel').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const buffer = await file.arrayBuffer();
+        const workbook = XLSX.read(buffer, { type: 'array' });
+        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { defval: '' });
+        if (!rows.length) return alert('File guru & mapel kosong.');
+
+        const imported = rows.map((raw, i) => {
+          const r = normalizeRow(raw);
+          const tingkat = (r.tingkat || 'X').toUpperCase();
+          const jurusan = r.jurusan || 'Umum';
+          const nama = r.mapel || r['mata pelajaran'] || r.nama || `Mapel ${i + 1}`;
+          const guru = r.guru || r['guru pengajar'] || 'Guru Pengampu';
+          return {
+            id: r.id || `${tingkat}-M${String(i + 1).padStart(3, '0')}`,
+            tingkat,
+            jurusan,
+            nama,
+            guru,
+            bobot: {
+              tugas: Number(r.tugas || 30),
+              praktik: Number(r.praktik || 40),
+              ujian: Number(r.ujian || 30)
+            }
+          };
+        });
+
+        const ganti = confirm(`Ditemukan ${imported.length} mapel dari "${file.name}".\nOK = Ganti semua mapel\nCancel = Tambahkan ke daftar lama`);
+        dcData.mapel = ganti ? imported : [...dcData.mapel, ...imported];
+        if (typeof ensureMapelSilabus === 'function') ensureMapelSilabus(dcData.mapel);
+        dcData.jadwal = buildJadwalBelajarFromSiswa(dcData.siswa, dcData.mapel);
+        await saveDataAsync(dcData);
+        refreshStats();
+        renderTableMapel();
+        setFeedback(`Berhasil memuat ${imported.length} guru & mapel dari "${file.name}".`);
+      } catch (err) {
+        alert('Gagal baca file guru & mapel: ' + err.message);
+      }
+      e.target.value = '';
+    });
+
+    function downloadExcelMapel() {
+      const rows = (dcData.mapel || []).map((m) => ({
+        ID: m.id,
+        Tingkat: m.tingkat,
+        Jurusan: m.jurusan,
+        Mapel: m.nama,
+        Guru: m.guru,
+        Tugas: m.bobot?.tugas ?? 30,
+        Praktik: m.bobot?.praktik ?? 40,
+        Ujian: m.bobot?.ujian ?? 30
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'GuruMapel');
+      XLSX.writeFile(wb, 'EduBank_Guru_Mapel.xlsx');
+    }
+
+    document.getElementById('dc-cari-siswa').addEventListener('input', renderTableSiswa);
+    document.getElementById('dc-filter-kelas').addEventListener('change', renderTableSiswa);
+    document.getElementById('dc-cari-mapel').addEventListener('input', renderTableMapel);
+    document.getElementById('dc-filter-tingkat-mapel').addEventListener('change', renderTableMapel);
 
     (async () => {
       dcData = await loadDataCenterAsync();
-      refreshDcUI();
+      refreshStats();
+      renderTableSiswa();
+      renderTableMapel();
     })();
   </script>
 </body>
